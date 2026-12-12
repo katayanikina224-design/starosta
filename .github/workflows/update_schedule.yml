@@ -17,8 +17,6 @@ jobs:
       - name: Установка библиотек
         run: pip install requests beautifulsoup4 pandas openpyxl xlrd
       - name: Парсинг и отправка в Supabase
-        run: python parser.py
-      - name: Парсинг и отправка в Supabase
         env:
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: python parser.py
