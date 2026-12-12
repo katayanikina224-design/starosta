@@ -1,4 +1,5 @@
 import io
+import os
 import re
 import requests
 import pandas as pd
@@ -6,7 +7,7 @@ from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 
 SUPABASE_URL = "https://" + "aofcmiravpvlbviqlhpj" + ".supabase.co"
-SUPABASE_KEY = "sb_publishable_" + "HGCU0-0qF_SOvJ8q27S5MA_jWvC-bT2"
+SUPABASE_KEY = os.environ["SUPABASE_KEY"]
 BASE_URL = "https://altask.ru/index.php/staff"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 
