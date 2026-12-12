@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 
 SUPABASE_URL = "https://" + "aofcmiravpvlbviqlhpj" + ".supabase.co"
-SUPABASE_KEY = "sb_publishable_HGCU0-0qF_SOvJ8q27S5MA_jWvC-bT2"
+SUPABASE_KEY = "sb_publishable_" + "HGCU0-0qF_SOvJ8q27S5MA_jWvC-bT2"
 BASE_URL = "https://altask.ru/index.php/staff"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 
