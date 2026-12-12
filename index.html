@@ -32,6 +32,9 @@ body { background: #0a0b10; color: #eef0f6; padding-bottom: 85px; }
 .st-btn.a.sel { background: #ef4444; color: #fff; border-color: #ef4444; font-weight: 600; }
 .st-btn.edit { background: #1e2233; color: #7c6cff; border-color: #2e344d; font-weight: 600; }
 input, textarea, select { width: 100%; background: #0f121b; border: 1px solid #282d42; color: #eef0f6; padding: 10px 12px; border-radius: 10px; font-size: 14px; margin-top: 8px; }
+input[type="checkbox"] { width: 16px; height: 16px; margin: 0; padding: 0; accent-color: #5865f2; cursor: pointer; }
+.chk-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: #cbd5e1; cursor: pointer; user-select: none; }
+.hidden-user { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; }
 textarea { min-height: 85px; }
 .lesson { background: #1a1e2e; padding: 10px 12px; border-radius: 10px; border-left: 3px solid #7c6cff; margin-top: 6px; font-size: 13.5px; line-height: 1.45; }
 .lesson.special { border-left-color: #10b981; background: rgba(16,185,129,0.08); }
@@ -86,7 +89,7 @@ body.student-mode .nav-btn[data-t="group"] { display: none; }
 /* Модальные окна поверх стартового экрана */
 .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); place-items: center; padding: 16px; z-index: 100; overflow-y: auto; }
 .modal.open { display: grid; }
-.modal-box { background: #141722; border: 1px solid #282d42; padding: 20px; border-radius: 16px; width: 100%; max-width: 370px; }
+.modal-box { background: #141722; border: 1px solid #282d42; padding: 20px; border-radius: 16px; width: 100%; max-width: 370px; position: relative; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .chip { background: #1e2233; border: 1px solid #2e344d; color: #cbd5e1; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
 .table-wrap { overflow-x: auto; margin-top: 10px; border-radius: 8px; border: 1px solid #282d42; }
@@ -141,6 +144,8 @@ table.ved tr.me-row td { background: rgba(88,101,242,0.14); }
                 <div class="sub">Быстрый просмотр расписания недели и общего журнала</div>
             </div>
         </button>
+
+        <button type="button" class="btn btn-sec" id="welcomeBackBtn" style="display:none;margin-top:14px;">← Вернуться назад</button>
     </div>
 </div>
 
@@ -299,25 +304,33 @@ table.ved tr.me-row td { background: rgba(88,101,242,0.14); }
 <!-- Модальное окно входа старосты -->
 <div class="modal" id="modal">
     <div class="modal-box">
-        <b>Вход для старосты</b>
-        <div class="sub">Введите пароль доступа</div>
-        <input type="password" id="passInp" placeholder="Пароль">
-        <button type="button" class="btn" id="loginOk">Войти</button>
-        <button type="button" class="btn btn-sec" id="loginCancel">Отмена</button>
+        <form id="adminLoginForm" autocomplete="on">
+            <b>Вход для старосты</b>
+            <div class="sub">Введите пароль доступа</div>
+            <input type="text" name="username" value="Староста ИСиП-41" autocomplete="username" class="hidden-user" tabindex="-1">
+            <input type="password" id="passInp" name="password" autocomplete="current-password" placeholder="Пароль">
+            <label class="chk-row"><input type="checkbox" id="rememberAdminChk" checked> Запомнить вход на этом устройстве</label>
+            <button type="submit" class="btn" id="loginOk">Войти</button>
+            <button type="button" class="btn btn-sec" id="loginCancel">Отмена</button>
+        </form>
     </div>
 </div>
 
 <!-- Модальное окно входа студента (выбор + личный пароль) -->
 <div class="modal" id="studentPickModal">
     <div class="modal-box">
-        <b>Вход для студента</b>
-        <div class="sub" style="margin-top:4px;">Группа ИСиП-41</div>
-        <select id="studentPickSelect" style="margin-top:10px;"></select>
-        <div class="sub" id="studentPassLabel" style="margin-top:10px;">Введите ваш личный пароль</div>
-        <input type="password" id="studentPassInp" placeholder="Ваш личный пароль">
-        <div class="sub" style="margin-top:6px;font-size:11.5px;">Забыли пароль? Попросите старосту сбросить его в разделе «Группа».</div>
-        <button type="button" class="btn" id="confirmStudentBtn">Войти в кабинет</button>
-        <button type="button" class="btn btn-sec" id="cancelStudentBtn">Отмена</button>
+        <form id="studentLoginForm" autocomplete="on">
+            <b>Вход для студента</b>
+            <div class="sub" style="margin-top:4px;">Группа ИСиП-41</div>
+            <select id="studentPickSelect" style="margin-top:10px;"></select>
+            <input type="text" id="studentUserMirror" name="username" autocomplete="username" class="hidden-user" tabindex="-1">
+            <div class="sub" id="studentPassLabel" style="margin-top:10px;">Введите ваш личный пароль</div>
+            <input type="password" id="studentPassInp" name="password" autocomplete="current-password" placeholder="Ваш личный пароль">
+            <label class="chk-row"><input type="checkbox" id="rememberStudentChk" checked> Запомнить вход на этом устройстве</label>
+            <div class="sub" style="margin-top:6px;font-size:11.5px;">Забыли пароль? Попросите старосту сбросить его в разделе «Группа».</div>
+            <button type="submit" class="btn" id="confirmStudentBtn">Войти в кабинет</button>
+            <button type="button" class="btn btn-sec" id="cancelStudentBtn">Отмена</button>
+        </form>
     </div>
 </div>
 
@@ -446,7 +459,6 @@ const FULL_GROUP_LIST = [
     'Шнар Максим Евгеньевич'
 ];
 
-// Для 3–4 курса в понедельник 1 пара с 8:45, а «Разговоры о важном» — в 12:10–12:40
 const BELLS_MON = {
     1: { time: '8:45 – 10:15', inner: '', brk: 'Перемена 10 мин' },
     2: { time: '10:25 – 12:05', inner: '10:25–11:10 • перемена 10 мин • 11:20–12:05', brk: 'Перемена 5 мин' },
@@ -502,7 +514,7 @@ const SLOTS_OTHER = [
 ];
 
 let admin = false;
-let currentStudentName = localStorage.getItem('starosta_my_name') || '';
+let currentStudentName = '';
 let state = {
     students: FULL_GROUP_LIST.slice(),
     att: {},
@@ -611,9 +623,13 @@ function updateHeaderRole() {
     }
 }
 
-function enterApp(role, defaultTab) {
+function enterApp(role, defaultTab, remember = true) {
     document.getElementById('welcomeScreen').classList.add('hidden');
-    localStorage.setItem('starosta_role', role);
+    if (remember) {
+        localStorage.setItem('starosta_role', role);
+    } else {
+        localStorage.removeItem('starosta_role');
+    }
     updateHeaderRole();
     if (defaultTab) goTab(defaultTab);
     else render();
@@ -627,9 +643,9 @@ document.getElementById('roleStarostaBtn').onclick = function() {
 function updateStudentPickPassUI() {
     const sel = document.getElementById('studentPickSelect');
     const name = sel.value;
+    document.getElementById('studentUserMirror').value = name || '';
     const lbl = document.getElementById('studentPassLabel');
     const inp = document.getElementById('studentPassInp');
-    inp.value = '';
     if (state.passwords && state.passwords[name]) {
         lbl.textContent = 'Введите ваш личный пароль';
         inp.placeholder = 'Ваш личный пароль';
@@ -642,23 +658,32 @@ function updateStudentPickPassUI() {
 document.getElementById('roleStudentBtn').onclick = function() {
     const sel = document.getElementById('studentPickSelect');
     const sorted = sortStudentsList(state.students);
-    sel.innerHTML = sorted.map(s => `<option value="${escHtml(s)}" ${s === currentStudentName ? 'selected' : ''}>${escHtml(s)}</option>`).join('');
+    const savedStudent = localStorage.getItem('starosta_my_name') || currentStudentName;
+    sel.innerHTML = sorted.map(s => `<option value="${escHtml(s)}" ${s === savedStudent ? 'selected' : ''}>${escHtml(s)}</option>`).join('');
+    document.getElementById('studentPassInp').value = '';
     updateStudentPickPassUI();
     document.getElementById('studentPickModal').classList.add('open');
     setTimeout(() => document.getElementById('studentPassInp').focus(), 50);
 };
-document.getElementById('studentPickSelect').onchange = updateStudentPickPassUI;
+document.getElementById('studentPickSelect').onchange = () => {
+    document.getElementById('studentPassInp').value = '';
+    updateStudentPickPassUI();
+};
 
 document.getElementById('roleGroupBtn').onclick = function() {
     admin = false;
     currentStudentName = '';
     localStorage.removeItem('starosta_my_name');
     document.body.classList.remove('admin');
-    enterApp('group', 'schedule');
+    enterApp('group', 'schedule', true);
 };
 
 document.getElementById('switchRoleArea').onclick = function() {
+    document.getElementById('welcomeBackBtn').style.display = 'block';
     document.getElementById('welcomeScreen').classList.remove('hidden');
+};
+document.getElementById('welcomeBackBtn').onclick = function() {
+    document.getElementById('welcomeScreen').classList.add('hidden');
 };
 
 document.getElementById('cancelStudentBtn').onclick = function() {
@@ -668,6 +693,7 @@ document.getElementById('cancelStudentBtn').onclick = function() {
 function submitStudentLogin() {
     const val = document.getElementById('studentPickSelect').value;
     const pass = document.getElementById('studentPassInp').value.trim();
+    const remember = document.getElementById('rememberStudentChk').checked;
     if (!val) return;
     if (!pass || pass.length < 3) {
         return alert('Введите пароль (минимум 3 символа)');
@@ -686,15 +712,19 @@ function submitStudentLogin() {
     admin = false;
     document.body.classList.remove('admin');
     currentStudentName = val;
-    localStorage.setItem('starosta_my_name', val);
+    if (remember) {
+        localStorage.setItem('starosta_my_name', val);
+    } else {
+        localStorage.removeItem('starosta_my_name');
+    }
     document.getElementById('studentPickModal').classList.remove('open');
     document.getElementById('studentPassInp').value = '';
-    enterApp('student', 'home');
+    enterApp('student', 'home', remember);
 }
-document.getElementById('confirmStudentBtn').onclick = submitStudentLogin;
-document.getElementById('studentPassInp').addEventListener('keydown', e => {
-    if (e.key === 'Enter') submitStudentLogin();
-});
+document.getElementById('studentLoginForm').onsubmit = (e) => {
+    e.preventDefault();
+    submitStudentLogin();
+};
 
 async function loadCloud() {
     try {
@@ -757,6 +787,7 @@ document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => goTab(b.dat
 document.getElementById('authBtn').onclick = () => {
     if (admin) {
         admin = false;
+        localStorage.setItem('starosta_role', 'group');
         document.body.classList.remove('admin');
         updateHeaderRole();
         goTab('schedule');
@@ -766,23 +797,25 @@ document.getElementById('authBtn').onclick = () => {
     }
 };
 document.getElementById('loginCancel').onclick = () => document.getElementById('modal').classList.remove('open');
+
 function submitAdminLogin() {
     if (document.getElementById('passInp').value === ADMIN_PASS) {
+        const remember = document.getElementById('rememberAdminChk').checked;
         admin = true;
         currentStudentName = '';
         localStorage.removeItem('starosta_my_name');
         document.body.classList.add('admin');
         document.getElementById('modal').classList.remove('open');
         document.getElementById('passInp').value = '';
-        enterApp('starosta', 'home');
+        enterApp('starosta', 'home', remember);
     } else {
         alert('Неверный пароль');
     }
 }
-document.getElementById('loginOk').onclick = submitAdminLogin;
-document.getElementById('passInp').addEventListener('keydown', e => {
-    if (e.key === 'Enter') submitAdminLogin();
-});
+document.getElementById('adminLoginForm').onsubmit = (e) => {
+    e.preventDefault();
+    submitAdminLogin();
+};
 
 document.getElementById('prevWeekBtn').onclick = () => {
     weekMonday.setDate(weekMonday.getDate() - 7);
@@ -1115,7 +1148,7 @@ function fmtCountdown(sec) {
 
 function getLiveBellState() {
     const d = new Date();
-    const dow = d.getDay(); // 0=вс, 1=пн, ..., 6=сб
+    const dow = d.getDay();
     const iso = toISO(d);
     const text = state.sched[iso] || '';
     const schedMap = parseDaySchedMap(text);
@@ -1614,7 +1647,34 @@ function render() {
     renderVedomost();
 }
 
-render();
+function restoreSession() {
+    const savedRole = localStorage.getItem('starosta_role');
+    const savedStudent = localStorage.getItem('starosta_my_name');
+
+    if (savedRole === 'starosta') {
+        admin = true;
+        currentStudentName = '';
+        document.body.classList.add('admin');
+        document.getElementById('welcomeScreen').classList.add('hidden');
+        goTab('home');
+    } else if (savedRole === 'student' && savedStudent) {
+        admin = false;
+        currentStudentName = savedStudent;
+        document.body.classList.remove('admin');
+        document.getElementById('welcomeScreen').classList.add('hidden');
+        goTab('home');
+    } else if (savedRole === 'group') {
+        admin = false;
+        currentStudentName = '';
+        document.body.classList.remove('admin');
+        document.getElementById('welcomeScreen').classList.add('hidden');
+        goTab('schedule');
+    } else {
+        render();
+    }
+}
+
+restoreSession();
 loadCloud();
 </script>
 </body>
