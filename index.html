@@ -99,7 +99,6 @@ button, .role-card { touch-action: manipulation; -webkit-tap-highlight-color: tr
 .badge-btn { background: var(--card2); border: 1px solid var(--border); color: var(--accent2); padding: 8px 11px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600; }
 .badge-btn.active { background: #10b981; color: #0a0b10; border-color: #10b981; }
 
-/* Верхние кнопки переключения вкладок (удобно на телефоне) */
 .top-tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
 .top-tab { flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--sub); padding: 9px 6px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; white-space: nowrap; }
 .top-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -125,6 +124,7 @@ body.student-mode .top-tab[data-t="group"] { display: none; }
 .st-btn.edit { background: var(--card2); color: var(--accent2); border-color: var(--border); font-weight: 600; }
 input, textarea, select { width: 100%; background: var(--input); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 10px; font-size: 14px; margin-top: 8px; }
 input[type="checkbox"] { width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--accent); cursor: pointer; }
+input[type="color"] { width: 44px; height: 32px; padding: 2px; margin: 0; border-radius: 8px; cursor: pointer; background: var(--card2); border: 1px solid var(--border); }
 .chk-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--text); cursor: pointer; user-select: none; }
 .hidden-user { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; }
 textarea { min-height: 85px; }
@@ -145,7 +145,6 @@ textarea { min-height: 85px; }
 .admin-only { display: none; }
 body.admin .admin-only { display: block; }
 
-/* Нижняя навигация: большие кнопки + отступ от нижней полоски телефона */
 nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 6px 6px calc(10px + env(safe-area-inset-bottom, 8px)); z-index: 45; }
 .nav-btn { flex: 1; background: none; border: none; color: var(--sub); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; cursor: pointer; min-height: 46px; padding: 4px 2px; border-radius: 10px; }
 .nav-btn span { pointer-events: none; }
@@ -171,10 +170,12 @@ body.student-mode .nav-btn[data-t="group"] { display: none; }
 .pair-chk { background: var(--input); border: 1px solid var(--border); border-radius: 8px; padding: 7px 6px; text-align: center; font-size: 12.5px; cursor: pointer; user-select: none; color: var(--sub); }
 .pair-chk.sel { background: rgba(88,101,242,0.22); border-color: var(--accent); color: var(--text); font-weight: 600; }
 
-.theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; max-height: 290px; overflow-y: auto; padding-right: 2px; }
+.theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; max-height: 230px; overflow-y: auto; padding-right: 2px; }
 .theme-item { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 11px; background: var(--input); border: 1.5px solid var(--border); cursor: pointer; color: var(--text); font-size: 12.5px; font-weight: 600; text-align: left; }
 .theme-item.active { border-color: var(--accent); background: rgba(88,101,242,0.16); background: color-mix(in srgb, var(--accent) 16%, var(--input)); }
 .theme-dot { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(128,128,128,0.4); }
+.palette-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.palette-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--input); border: 1px solid var(--border); padding: 7px 10px; border-radius: 10px; font-size: 12px; color: var(--text); cursor: pointer; }
 .color-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .swatch { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
 .swatch.sel { border-color: var(--text); transform: scale(1.12); }
@@ -283,7 +284,6 @@ table.ved tr.me-row td { background: rgba(88,101,242,0.16); }
         </div>
     </div>
 
-    <!-- Верхняя панель вкладок -->
     <div class="top-tabs">
         <button type="button" class="top-tab active" data-t="home">✅ <span id="topHomeLabel">Журнал</span></button>
         <button type="button" class="top-tab" data-t="schedule">📅 Неделя</button>
@@ -431,8 +431,26 @@ table.ved tr.me-row td { background: rgba(88,101,242,0.16); }
 <div class="modal" id="themesModal">
     <div class="modal-box">
         <b>🎨 Настройки и темы</b>
-        <div class="sub" style="margin-top:4px;">Выберите оформление — сохраняется для вас</div>
+        <div class="sub" style="margin-top:4px;">Готовые темы или свой цвет из палитры</div>
         <div class="theme-grid" id="themeGrid"></div>
+
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-weight:700;font-size:13px;">🖌 Своя палитра</span>
+                <button type="button" class="btn btn-sec btn-sm" id="resetCustomColorsBtn" style="padding:3px 8px;font-size:11px;">Сбросить</button>
+            </div>
+            <div class="palette-row">
+                <label class="palette-box">
+                    <span>Фон</span>
+                    <input type="color" id="customBgInp" value="#0a0b10">
+                </label>
+                <label class="palette-box">
+                    <span>Кнопки</span>
+                    <input type="color" id="customAccentInp" value="#5865f2">
+                </label>
+            </div>
+        </div>
+
         <label class="chk-row" style="margin-top:12px;">
             <input type="checkbox" id="fxToggleChk" checked> Праздничные эффекты (снег, лепестки и т.д.)
         </label>
@@ -489,7 +507,7 @@ table.ved tr.me-row td { background: rgba(88,101,242,0.16); }
             <div class="sub">Введите пароль доступа</div>
             <input type="text" name="username" value="Староста ИСиП-41" autocomplete="username" class="hidden-user" tabindex="-1">
             <input type="password" id="passInp" name="password" autocomplete="current-password" placeholder="Пароль">
-            <label class="chk-row"><input type="checkbox" id="rememberAdminChk" checked> Запомнить вход на этом устройстве</label>
+            <label class="chk-row"><input type="checkbox" id="rememberAdminChk" checked> Запомнить вход навсегда на этом аккаунте</label>
             <button type="submit" class="btn" id="loginOk">Войти</button>
             <button type="button" class="btn btn-sec" id="loginCancel">Отмена</button>
         </form>
@@ -505,7 +523,7 @@ table.ved tr.me-row td { background: rgba(88,101,242,0.16); }
             <input type="text" id="studentUserMirror" name="username" autocomplete="username" class="hidden-user" tabindex="-1">
             <div class="sub" id="studentPassLabel" style="margin-top:10px;">Введите ваш личный пароль</div>
             <input type="password" id="studentPassInp" name="password" autocomplete="current-password" placeholder="Ваш личный пароль">
-            <label class="chk-row"><input type="checkbox" id="rememberStudentChk" checked> Запомнить вход на этом устройстве</label>
+            <label class="chk-row"><input type="checkbox" id="rememberStudentChk" checked> Запомнить вход навсегда на этом аккаунте</label>
             <div class="sub" style="margin-top:6px;font-size:11.5px;">Забыли пароль? Попросите старосту сбросить его в разделе «Группа».</div>
             <button type="submit" class="btn" id="confirmStudentBtn">Войти в кабинет</button>
             <button type="button" class="btn btn-sec" id="cancelStudentBtn">Отмена</button>
@@ -609,6 +627,34 @@ function lsSet(k, v) {
 function lsDel(k) {
     delete memStore[k];
     try { if (window.localStorage) localStorage.removeItem(k); } catch (e) {}
+}
+
+function getTgUserId() {
+    try {
+        const u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+        return u && u.id ? String(u.id) : '';
+    } catch (e) { return ''; }
+}
+function tgCloudSet(k, v) {
+    try {
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.CloudStorage) {
+            window.Telegram.WebApp.CloudStorage.setItem(k, String(v));
+        }
+    } catch (e) {}
+}
+function tgCloudDel(k) {
+    try {
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.CloudStorage) {
+            window.Telegram.WebApp.CloudStorage.removeItem(k);
+        }
+    } catch (e) {}
+}
+function saveBrowserCred(username, password) {
+    try {
+        if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) {
+            navigator.credentials.store(new PasswordCredential({ id: username, name: username, password: password }));
+        }
+    } catch (e) {}
 }
 
 try {
@@ -734,7 +780,8 @@ let state = {
     sched: {},
     notices: {},
     passwords: {},
-    profiles: {}
+    profiles: {},
+    tgLinks: {}
 };
 
 function escHtml(s) {
@@ -767,6 +814,11 @@ function renameStudentData(oldName, newName) {
         state.profiles[newName] = state.profiles[oldName];
         delete state.profiles[oldName];
     }
+    Object.keys(state.tgLinks || {}).forEach(tid => {
+        if (state.tgLinks[tid] && state.tgLinks[tid].name === oldName) {
+            state.tgLinks[tid].name = newName;
+        }
+    });
 }
 
 try {
@@ -777,6 +829,7 @@ try {
         state.notices = state.notices || {};
         state.passwords = state.passwords || {};
         state.profiles = state.profiles || {};
+        state.tgLinks = state.tgLinks || {};
     }
 } catch (e) {}
 
@@ -805,14 +858,87 @@ function getMonday(d) {
     return dt;
 }
 
+/* ===== ТЕМЫ И СВОЯ ПАЛИТРА ===== */
+function hexToRgb(hex) {
+    let h = String(hex || '#0a0b10').replace('#', '');
+    if (h.length === 3) h = h.split('').map(x => x + x).join('');
+    const n = parseInt(h, 16) || 0;
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function mixHex(hex1, hex2, w) {
+    const [r1, g1, b1] = hexToRgb(hex1);
+    const [r2, g2, b2] = hexToRgb(hex2);
+    const m = (a, b) => Math.round(a * (1 - w) + b * w);
+    return '#' + [m(r1, r2), m(g1, g2), m(b1, b2)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function isLightHex(hex) {
+    const [r, g, b] = hexToRgb(hex);
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 145;
+}
+
+const CUSTOM_CSS_VARS = ['--bg', '--card', '--card2', '--input', '--border', '--text', '--sub', '--accent', '--accent2', '--nav', '--shadow'];
+function clearCustomCssVars() {
+    CUSTOM_CSS_VARS.forEach(v => document.body.style.removeProperty(v));
+}
+
+function applyCustomColors(bgHex, accentHex, save = true) {
+    currentTheme = 'custom';
+    document.body.setAttribute('data-theme', 'custom');
+    const light = isLightHex(bgHex);
+    const s = document.body.style;
+    s.setProperty('--bg', bgHex);
+    s.setProperty('--accent', accentHex);
+    if (light) {
+        s.setProperty('--card', mixHex(bgHex, '#ffffff', 0.72));
+        s.setProperty('--card2', mixHex(bgHex, '#ffffff', 0.45));
+        s.setProperty('--input', mixHex(bgHex, '#000000', 0.05));
+        s.setProperty('--border', mixHex(bgHex, '#000000', 0.16));
+        s.setProperty('--text', '#0f172a');
+        s.setProperty('--sub', '#475569');
+        s.setProperty('--nav', mixHex(bgHex, '#ffffff', 0.85));
+        s.setProperty('--accent2', mixHex(accentHex, '#000000', 0.12));
+        s.setProperty('--shadow', '0 2px 10px rgba(15,23,42,0.06)');
+    } else {
+        s.setProperty('--card', mixHex(bgHex, '#ffffff', 0.06));
+        s.setProperty('--card2', mixHex(bgHex, '#ffffff', 0.11));
+        s.setProperty('--input', mixHex(bgHex, '#000000', 0.22));
+        s.setProperty('--border', mixHex(bgHex, '#ffffff', 0.16));
+        s.setProperty('--text', '#eef0f6');
+        s.setProperty('--sub', '#94a3b8');
+        s.setProperty('--nav', mixHex(bgHex, '#ffffff', 0.04));
+        s.setProperty('--accent2', mixHex(accentHex, '#ffffff', 0.25));
+        s.setProperty('--shadow', 'none');
+    }
+    document.getElementById('fxLayer').innerHTML = '';
+    if (save) {
+        lsSet('starosta_theme', 'custom');
+        lsSet('starosta_custom_theme', JSON.stringify({ bg: bgHex, accent: accentHex }));
+    }
+    renderThemeGrid();
+}
+
 let currentTheme = lsGet('starosta_theme') || 'dark';
 let fxEnabled = lsGet('starosta_fx') !== '0';
 
 function applyTheme(themeId, save = true) {
+    if (themeId === 'custom') {
+        try {
+            const c = JSON.parse(lsGet('starosta_custom_theme'));
+            if (c && c.bg && c.accent) {
+                applyCustomColors(c.bg, c.accent, save);
+                return;
+            }
+        } catch (e) {}
+        themeId = 'dark';
+    }
+    clearCustomCssVars();
     const tObj = THEMES.find(t => t.id === themeId) || THEMES[0];
     currentTheme = tObj.id;
     document.body.setAttribute('data-theme', tObj.id);
-    if (save) lsSet('starosta_theme', tObj.id);
+    if (save) {
+        lsSet('starosta_theme', tObj.id);
+        lsDel('starosta_custom_theme');
+    }
 
     const fxLayer = document.getElementById('fxLayer');
     fxLayer.innerHTML = '';
@@ -831,6 +957,16 @@ function applyTheme(themeId, save = true) {
     renderThemeGrid();
 }
 
+function syncColorPickersToCurrent() {
+    try {
+        const cs = getComputedStyle(document.body);
+        const bgVal = cs.getPropertyValue('--bg').trim();
+        const acVal = cs.getPropertyValue('--accent').trim();
+        if (/^#[0-9a-f]{6}$/i.test(bgVal)) document.getElementById('customBgInp').value = bgVal;
+        if (/^#[0-9a-f]{6}$/i.test(acVal)) document.getElementById('customAccentInp').value = acVal;
+    } catch (e) {}
+}
+
 function renderThemeGrid() {
     const grid = document.getElementById('themeGrid');
     if (!grid) return;
@@ -841,13 +977,28 @@ function renderThemeGrid() {
         </button>
     `).join('');
     grid.querySelectorAll('.theme-item').forEach(btn => {
-        btn.onclick = () => applyTheme(btn.dataset.themeId, true);
+        btn.onclick = () => {
+            applyTheme(btn.dataset.themeId, true);
+            setTimeout(syncColorPickersToCurrent, 20);
+        };
     });
     document.getElementById('fxToggleChk').checked = fxEnabled;
 }
 
+document.getElementById('customBgInp').oninput = (e) => {
+    applyCustomColors(e.target.value, document.getElementById('customAccentInp').value, true);
+};
+document.getElementById('customAccentInp').oninput = (e) => {
+    applyCustomColors(document.getElementById('customBgInp').value, e.target.value, true);
+};
+document.getElementById('resetCustomColorsBtn').onclick = () => {
+    applyTheme('dark', true);
+    setTimeout(syncColorPickersToCurrent, 20);
+};
+
 document.getElementById('openThemesBtn').onclick = () => {
     renderThemeGrid();
+    syncColorPickersToCurrent();
     document.getElementById('themesProfileShortcut').style.display = getMyProfileKey() ? 'block' : 'none';
     document.getElementById('themesModal').classList.add('open');
 };
@@ -862,6 +1013,7 @@ document.getElementById('fxToggleChk').onchange = (e) => {
     applyTheme(currentTheme, false);
 };
 
+/* ===== ПРОФИЛИ И ФОТО ===== */
 function getMyProfileKey() {
     if (admin) return state.students.includes(STAROSTA_NAME) ? STAROSTA_NAME : '__starosta__';
     if (currentStudentName) return currentStudentName;
@@ -1137,10 +1289,30 @@ function updateHeaderRole() {
 
 function enterApp(role, defaultTab, remember = true) {
     document.getElementById('welcomeScreen').classList.add('hidden');
+    const tgId = getTgUserId();
     if (remember) {
         lsSet('starosta_role', role);
+        tgCloudSet('starosta_role', role);
+        if (role === 'student' && currentStudentName) {
+            tgCloudSet('starosta_my_name', currentStudentName);
+        } else {
+            tgCloudDel('starosta_my_name');
+        }
+        if (tgId) {
+            if (!state.tgLinks) state.tgLinks = {};
+            state.tgLinks[tgId] = role === 'student'
+                ? { role: 'student', name: currentStudentName }
+                : { role: role };
+            saveCloud();
+        }
     } else {
         lsDel('starosta_role');
+        tgCloudDel('starosta_role');
+        tgCloudDel('starosta_my_name');
+        if (tgId && state.tgLinks && state.tgLinks[tgId]) {
+            delete state.tgLinks[tgId];
+            saveCloud();
+        }
     }
     updateHeaderRole();
     if (defaultTab) goTab(defaultTab);
@@ -1148,6 +1320,8 @@ function enterApp(role, defaultTab, remember = true) {
 }
 
 document.getElementById('roleStarostaBtn').onclick = function() {
+    const savedPw = lsGet('starosta_saved_admin_pw');
+    document.getElementById('passInp').value = savedPw || '';
     document.getElementById('modal').classList.add('open');
     setTimeout(() => document.getElementById('passInp').focus(), 50);
 };
@@ -1158,9 +1332,11 @@ function updateStudentPickPassUI() {
     document.getElementById('studentUserMirror').value = name || '';
     const lbl = document.getElementById('studentPassLabel');
     const inp = document.getElementById('studentPassInp');
+    const savedLocalPw = lsGet('starosta_saved_stud_pw_' + name);
     if (state.passwords && state.passwords[name]) {
         lbl.textContent = 'Введите ваш личный пароль';
         inp.placeholder = 'Ваш личный пароль';
+        if (savedLocalPw) inp.value = savedLocalPw;
     } else {
         lbl.textContent = 'Первый вход: придумайте свой личный пароль';
         inp.placeholder = 'Придумайте пароль (от 3 символов)';
@@ -1226,8 +1402,11 @@ function submitStudentLogin() {
     currentStudentName = val;
     if (remember) {
         lsSet('starosta_my_name', val);
+        lsSet('starosta_saved_stud_pw_' + val, pass);
+        saveBrowserCred(val, pass);
     } else {
         lsDel('starosta_my_name');
+        lsDel('starosta_saved_stud_pw_' + val);
     }
     document.getElementById('studentPickModal').classList.remove('open');
     document.getElementById('studentPassInp').value = '';
@@ -1252,6 +1431,7 @@ async function loadCloud() {
                 state.notices = cloudData.notices || {};
                 state.passwords = cloudData.passwords || {};
                 state.profiles = cloudData.profiles || {};
+                state.tgLinks = cloudData.tgLinks || {};
                 if (!cloudData.students || cloudData.students.length <= 6) {
                     renameStudentData('Внучков Роман', 'Внучков Роман Алексеевич');
                     state.students = sortStudentsList(FULL_GROUP_LIST);
@@ -1261,6 +1441,29 @@ async function loadCloud() {
                 }
                 lsSet('starosta_v3', JSON.stringify(state));
                 document.getElementById('syncDot').classList.add('ok');
+
+                // Авто-вход в Telegram по Telegram ID, если localStorage был сброшен
+                const tgId = getTgUserId();
+                if (!admin && !currentStudentName && !lsGet('starosta_role') && tgId && state.tgLinks[tgId]) {
+                    const link = state.tgLinks[tgId];
+                    if (link.role === 'starosta') {
+                        admin = true;
+                        document.body.classList.add('admin');
+                        document.getElementById('welcomeScreen').classList.add('hidden');
+                        lsSet('starosta_role', 'starosta');
+                        goTab('home');
+                        return;
+                    } else if (link.role === 'student' && link.name) {
+                        currentStudentName = link.name;
+                        document.body.classList.remove('admin');
+                        document.getElementById('welcomeScreen').classList.add('hidden');
+                        lsSet('starosta_role', 'student');
+                        lsSet('starosta_my_name', link.name);
+                        goTab('home');
+                        return;
+                    }
+                }
+
                 if (document.getElementById('studentPickModal').classList.contains('open')) {
                     updateStudentPickPassUI();
                 }
@@ -1304,10 +1507,18 @@ document.getElementById('authBtn').onclick = () => {
     if (admin) {
         admin = false;
         lsSet('starosta_role', 'group');
+        tgCloudSet('starosta_role', 'group');
+        const tgId = getTgUserId();
+        if (tgId && state.tgLinks) {
+            state.tgLinks[tgId] = { role: 'group' };
+            saveCloud();
+        }
         document.body.classList.remove('admin');
         updateHeaderRole();
         goTab('schedule');
     } else {
+        const savedPw = lsGet('starosta_saved_admin_pw');
+        document.getElementById('passInp').value = savedPw || '';
         document.getElementById('modal').classList.add('open');
         setTimeout(() => document.getElementById('passInp').focus(), 50);
     }
@@ -1315,11 +1526,18 @@ document.getElementById('authBtn').onclick = () => {
 document.getElementById('loginCancel').onclick = () => document.getElementById('modal').classList.remove('open');
 
 function submitAdminLogin() {
-    if (document.getElementById('passInp').value === ADMIN_PASS) {
+    const pw = document.getElementById('passInp').value;
+    if (pw === ADMIN_PASS) {
         const remember = document.getElementById('rememberAdminChk').checked;
         admin = true;
         currentStudentName = '';
         lsDel('starosta_my_name');
+        if (remember) {
+            lsSet('starosta_saved_admin_pw', pw);
+            saveBrowserCred('Староста ИСиП-41', pw);
+        } else {
+            lsDel('starosta_saved_admin_pw');
+        }
         document.body.classList.add('admin');
         document.getElementById('modal').classList.remove('open');
         document.getElementById('passInp').value = '';
@@ -1404,6 +1622,7 @@ document.getElementById('saveChangePassBtn').onclick = () => {
     }
     if (!state.passwords) state.passwords = {};
     state.passwords[currentStudentName] = newP;
+    lsSet('starosta_saved_stud_pw_' + currentStudentName, newP);
     saveCloud();
     document.getElementById('changePassModal').classList.remove('open');
     alert('Личный пароль успешно изменён!');
@@ -2190,30 +2409,47 @@ function render() {
     renderVedomost();
 }
 
-function restoreSession() {
-    const savedRole = lsGet('starosta_role');
-    const savedStudent = lsGet('starosta_my_name');
-
+function applyRestoredRole(savedRole, savedStudent) {
     if (savedRole === 'starosta') {
         admin = true;
         currentStudentName = '';
         document.body.classList.add('admin');
         document.getElementById('welcomeScreen').classList.add('hidden');
         goTab('home');
+        return true;
     } else if (savedRole === 'student' && savedStudent) {
         admin = false;
         currentStudentName = savedStudent;
         document.body.classList.remove('admin');
         document.getElementById('welcomeScreen').classList.add('hidden');
         goTab('home');
+        return true;
     } else if (savedRole === 'group') {
         admin = false;
         currentStudentName = '';
         document.body.classList.remove('admin');
         document.getElementById('welcomeScreen').classList.add('hidden');
         goTab('schedule');
-    } else {
+        return true;
+    }
+    return false;
+}
+
+function restoreSession() {
+    const ok = applyRestoredRole(lsGet('starosta_role'), lsGet('starosta_my_name'));
+    if (!ok) {
         render();
+        try {
+            if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.CloudStorage) {
+                window.Telegram.WebApp.CloudStorage.getItems(['starosta_role', 'starosta_my_name'], (err, vals) => {
+                    if (!err && vals && vals.starosta_role) {
+                        lsSet('starosta_role', vals.starosta_role);
+                        if (vals.starosta_my_name) lsSet('starosta_my_name', vals.starosta_my_name);
+                        applyRestoredRole(vals.starosta_role, vals.starosta_my_name);
+                    }
+                });
+            }
+        } catch (e) {}
     }
 }
 
