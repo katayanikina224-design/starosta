@@ -94,9 +94,8 @@ def update_supabase(new_schedules):
         return
 
     api_url = f"{SUPABASE_URL}/rest/v1/app_data?id=eq.main"
-    headers = {
+       headers = {
         "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {SUPABASE_KEY}",
         "Content-Type": "application/json"
     }
     res = requests.get(api_url, headers=headers, timeout=20)
