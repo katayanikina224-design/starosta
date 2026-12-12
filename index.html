@@ -35,6 +35,7 @@ textarea { min-height: 85px; }
 .lesson { background: #1a1e2e; padding: 10px 12px; border-radius: 10px; border-left: 3px solid #7c6cff; margin-top: 6px; font-size: 13.5px; line-height: 1.45; }
 .lesson.special { border-left-color: #10b981; background: rgba(16,185,129,0.08); }
 .time-badge { display: inline-block; background: rgba(124,108,255,0.16); color: #a599ff; font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px; margin-right: 6px; }
+.sub-bells { margin-top: 5px; font-size: 11.5px; color: #94a3b8; background: rgba(15,18,27,0.65); padding: 4px 8px; border-radius: 6px; display: inline-block; }
 .break-line { font-size: 11.5px; color: #7c8499; padding: 3px 10px; display: flex; align-items: center; gap: 6px; }
 .day-card { background: #141722; border: 1px solid #222638; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
 .day-card.today { border-color: #5865f2; box-shadow: 0 0 0 1px rgba(88,101,242,0.3); }
@@ -258,21 +259,66 @@ const FULL_GROUP_LIST = [
     'Шнар Максим Евгеньевич'
 ];
 
-// Расписание звонков ААСК (2026–2027)
+// Точное расписание звонков ААСК (2026–2027) с полупарами и внутренними переменами
 const BELLS_MON = {
-    1: { time: '8:45 – 10:15', brk: 'Перемена 10 мин' },
-    2: { time: '10:25 – 12:05', brk: 'Перемена 45 мин (обед) • 12:10–12:40 «Разговоры о важном» (обед льготников 3-4 к.)' },
-    3: { time: '12:50 – 14:20', brk: 'Перемена 20 мин (обед)' },
-    4: { time: '14:40 – 16:10', brk: 'Перемена 5 мин' },
-    5: { time: '16:15 – 17:45', brk: '' }
+    1: {
+        time: '8:45 – 10:15',
+        inner: '',
+        brk: 'Перемена 10 мин'
+    },
+    2: {
+        time: '10:25 – 12:05',
+        inner: '10:25–11:10 • перемена 10 мин • 11:20–12:05',
+        brk: 'Перемена 45 мин (обед) • 12:10–12:40 «Разговоры о важном» (обед льготников 3-4 к.)'
+    },
+    3: {
+        time: '12:50 – 14:20',
+        inner: '',
+        brk: 'Перемена 20 мин (обед)'
+    },
+    4: {
+        time: '14:40 – 16:10',
+        inner: '',
+        brk: 'Перемена 5 мин'
+    },
+    5: {
+        time: '16:15 – 17:45',
+        inner: '',
+        brk: ''
+    }
 };
+
 const BELLS_OTHER = {
-    1: { time: '8:00 – 9:30', brk: 'Перемена 5 мин' },
-    2: { time: '9:35 – 11:15', brk: 'Перемена 20 мин (обед)' },
-    3: { time: '11:35 – 13:15', brk: 'Перемена 20 мин (обед льготников 3-4 к. 12:15–12:30)' },
-    4: { time: '13:35 – 15:05', brk: 'Перемена 20 мин (обед)' },
-    5: { time: '15:25 – 16:55', brk: 'Перемена 5 мин' },
-    6: { time: '17:00 – 18:30', brk: '' }
+    1: {
+        time: '8:00 – 9:30',
+        inner: '',
+        brk: 'Перемена 5 мин'
+    },
+    2: {
+        time: '9:35 – 11:15',
+        inner: '9:35–10:20 • перемена 10 мин • 10:30–11:15',
+        brk: 'Перемена 20 мин (обед)'
+    },
+    3: {
+        time: '11:35 – 13:15',
+        inner: '11:35–12:20 • перемена 10 мин (обед льготников 3-4 к. 12:15–12:30) • 12:30–13:15',
+        brk: 'Перемена 20 мин (обед)'
+    },
+    4: {
+        time: '13:35 – 15:05',
+        inner: '',
+        brk: 'Перемена 20 мин (обед)'
+    },
+    5: {
+        time: '15:25 – 16:55',
+        inner: '',
+        brk: 'Перемена 5 мин'
+    },
+    6: {
+        time: '17:00 – 18:30',
+        inner: '',
+        brk: ''
+    }
 };
 
 let admin = false;
@@ -341,7 +387,6 @@ async function loadCloud() {
                 const cloudData = rows[0].data;
                 state.att = cloudData.att || {};
                 state.sched = cloudData.sched || {};
-                // Если в базе был неполный начальный список (<= 6 человек), заменяем на полный список из 25 студентов с переносом отметок
                 if (!cloudData.students || cloudData.students.length <= 6) {
                     renameStudentInAtt('Внучков Роман', 'Внучков Роман Алексеевич');
                     state.students = sortStudentsList(FULL_GROUP_LIST);
@@ -429,7 +474,6 @@ document.getElementById('addStudBtn').onclick = () => {
     render();
 };
 
-// Редактирование ФИО студента
 let editingStudIndex = null;
 function openEditStudModal(idx) {
     editingStudIndex = idx;
@@ -549,7 +593,7 @@ function formatDayLessons(text, dayIndex) {
     let out = '';
 
     if (isMonday) {
-        out += `<div class="lesson special"><span class="time-badge">8:00 – 8:35</span>Гимн России • «Разговоры о важном»</div>`;
+        out += `<div class="lesson special"><span class="time-badge">8:00 – 8:35</span>Гимн России (8:00–8:05) • «Разговоры о важном» (8:05–8:35)</div>`;
         out += `<div class="break-line">⏳ Перемена 10 мин</div>`;
     }
 
@@ -560,7 +604,8 @@ function formatDayLessons(text, dayIndex) {
             const content = m[2];
             const bell = bells[pNum];
             const timeHtml = bell ? `<span class="time-badge">${bell.time}</span>` : '';
-            out += `<div class="lesson">${timeHtml}<b>${pNum} пара:</b> ${content}</div>`;
+            const innerHtml = (bell && bell.inner) ? `<div><span class="sub-bells">⏱ ${bell.inner}</span></div>` : '';
+            out += `<div class="lesson">${timeHtml}<b>${pNum} пара:</b> ${content}${innerHtml}</div>`;
             if (bell && bell.brk && idx < lines.length - 1) {
                 out += `<div class="break-line">☕ ${bell.brk}</div>`;
             }
