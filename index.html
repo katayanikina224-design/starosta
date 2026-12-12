@@ -29,6 +29,7 @@ body { background: #0a0b10; color: #eef0f6; padding-bottom: 85px; }
 .st-btn.p.sel { background: #10b981; color: #0a0b10; border-color: #10b981; font-weight: 600; }
 .st-btn.l.sel { background: #f59e0b; color: #0a0b10; border-color: #f59e0b; font-weight: 600; }
 .st-btn.a.sel { background: #ef4444; color: #fff; border-color: #ef4444; font-weight: 600; }
+.st-btn.edit { background: #1e2233; color: #7c6cff; border-color: #2e344d; font-weight: 600; }
 input, textarea, select { width: 100%; background: #0f121b; border: 1px solid #282d42; color: #eef0f6; padding: 10px 12px; border-radius: 10px; font-size: 14px; margin-top: 8px; }
 textarea { min-height: 85px; }
 .lesson { background: #1a1e2e; padding: 10px 12px; border-radius: 10px; border-left: 3px solid #7c6cff; margin-top: 6px; font-size: 13.5px; line-height: 1.45; }
@@ -141,7 +142,7 @@ table.ved td.fio { text-align: left; position: sticky; left: 0; background: #141
         </div>
         <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-                <b>Список группы ИСиП-41</b>
+                <b>Список группы ИСиП-41 (<span id="studCount">25</span>)</b>
                 <span class="sub">по алфавиту</span>
             </div>
             <div id="groupOut" style="margin-top:8px;"></div>
@@ -190,6 +191,17 @@ table.ved td.fio { text-align: left; position: sticky; left: 0; background: #141
     </div>
 </div>
 
+<!-- Модальное окно редактирования ФИО студента -->
+<div class="modal" id="editStudModal">
+    <div class="modal-box">
+        <b>Изменить ФИО студента</b>
+        <div class="sub" style="margin-top:4px;">Все ранее поставленные отметки сохранятся</div>
+        <input type="text" id="editStudInp" placeholder="Фамилия Имя Отчество">
+        <button class="btn" id="saveEditStudBtn">Сохранить</button>
+        <button class="btn btn-sec" id="cancelEditStudBtn">Отмена</button>
+    </div>
+</div>
+
 <!-- Модальное окно причины пропуска -->
 <div class="modal" id="reasonModal">
     <div class="modal-box">
@@ -218,6 +230,34 @@ const ADMIN_PASS = '1234';
 const SB_URL = 'https://' + 'aofcmiravpvlbviqlhpj' + '.supabase.co';
 const SB_KEY = 'sb_publishable_' + 'HGCU0-0qF_SOvJ8q27S5MA_jWvC-bT2';
 
+const FULL_GROUP_LIST = [
+    'Аникина Екатерина Романовна',
+    'Багрова Юлия Ивановна',
+    'Бисерова Алина Сергеевна',
+    'Бутырская Анна Евгеньевна',
+    'Вдовина Анна Евгеньевна',
+    'Внучков Роман Алексеевич',
+    'Гусев Андрей Федорович',
+    'Доровская Елена Сергеевна',
+    'Здоровец Дмитрий Александрович',
+    'Квашнин Андрей Александрович',
+    'Колчев Ярослав Иванович',
+    'Ларионов Семён Алексеевич',
+    'Манаев Сергей Александрович',
+    'Назаренко Захар Евгеньевич',
+    'Рыбальченко Андрей Александрович',
+    'Салтаева Регина Сергеевна',
+    'Свободин Кирилл Данилович',
+    'Сергеева Софья Денисовна',
+    'Тарасов Никита Иванович',
+    'Турущукова Анастасия Евгеньевна',
+    'Федяева Карина Владимировна',
+    'Фетцов Артём Егорович',
+    'Ходырева Ирина Александровна',
+    'Худяков Даниил Дмитриевич',
+    'Шнар Максим Евгеньевич'
+];
+
 // Расписание звонков ААСК (2026–2027)
 const BELLS_MON = {
     1: { time: '8:45 – 10:15', brk: 'Перемена 10 мин' },
@@ -237,13 +277,23 @@ const BELLS_OTHER = {
 
 let admin = false;
 let state = {
-    students: ['Аникина Екатерина Романовна'],
+    students: FULL_GROUP_LIST.slice(),
     att: {},
     sched: {}
 };
 
 function sortStudentsList(list) {
     return list.slice().sort((a, b) => a.trim().localeCompare(b.trim(), 'ru', { sensitivity: 'base' }));
+}
+
+function renameStudentInAtt(oldName, newName) {
+    if (!oldName || !newName || oldName === newName) return;
+    Object.keys(state.att || {}).forEach(k => {
+        if (state.att[k] && Object.prototype.hasOwnProperty.call(state.att[k], oldName)) {
+            state.att[k][newName] = state.att[k][oldName];
+            delete state.att[k][oldName];
+        }
+    });
 }
 
 try {
@@ -288,8 +338,17 @@ async function loadCloud() {
         if (res.ok) {
             const rows = await res.json();
             if (rows && rows.length && rows[0].data) {
-                state = Object.assign({ students: ['Аникина Екатерина Романовна'], att: {}, sched: {} }, rows[0].data);
-                state.students = sortStudentsList(state.students);
+                const cloudData = rows[0].data;
+                state.att = cloudData.att || {};
+                state.sched = cloudData.sched || {};
+                // Если в базе был неполный начальный список (<= 6 человек), заменяем на полный список из 25 студентов с переносом отметок
+                if (!cloudData.students || cloudData.students.length <= 6) {
+                    renameStudentInAtt('Внучков Роман', 'Внучков Роман Алексеевич');
+                    state.students = sortStudentsList(FULL_GROUP_LIST);
+                    saveCloud();
+                } else {
+                    state.students = sortStudentsList(cloudData.students);
+                }
                 localStorage.setItem('starosta_v3', JSON.stringify(state));
                 document.getElementById('syncDot').classList.add('ok');
                 render();
@@ -366,6 +425,32 @@ document.getElementById('addStudBtn').onclick = () => {
     state.students.push(v);
     state.students = sortStudentsList(state.students);
     document.getElementById('studInp').value = '';
+    saveCloud();
+    render();
+};
+
+// Редактирование ФИО студента
+let editingStudIndex = null;
+function openEditStudModal(idx) {
+    editingStudIndex = idx;
+    document.getElementById('editStudInp').value = state.students[idx];
+    document.getElementById('editStudModal').classList.add('open');
+    document.getElementById('editStudInp').focus();
+}
+document.getElementById('cancelEditStudBtn').onclick = () => {
+    document.getElementById('editStudModal').classList.remove('open');
+    editingStudIndex = null;
+};
+document.getElementById('saveEditStudBtn').onclick = () => {
+    if (editingStudIndex === null) return;
+    const newName = document.getElementById('editStudInp').value.trim();
+    if (!newName) return;
+    const oldName = state.students[editingStudIndex];
+    renameStudentInAtt(oldName, newName);
+    state.students[editingStudIndex] = newName;
+    state.students = sortStudentsList(state.students);
+    document.getElementById('editStudModal').classList.remove('open');
+    editingStudIndex = null;
     saveCloud();
     render();
 };
@@ -613,6 +698,8 @@ document.getElementById('csvBtn').onclick = () => {
 
 function render() {
     state.students = sortStudentsList(state.students);
+    document.getElementById('studCount').textContent = state.students.length;
+
     const k = dateInp.value + '_' + pairInp.value;
     const cur = state.att[k] || {};
     const attList = document.getElementById('attList');
@@ -672,6 +759,14 @@ function render() {
         r.className = 'row';
         r.innerHTML = `<span>${i + 1}. ${s}</span>`;
         if (admin) {
+            const btns = document.createElement('div');
+            btns.className = 'st-btns';
+
+            const edit = document.createElement('button');
+            edit.className = 'st-btn edit';
+            edit.textContent = '✏️ Изменить';
+            edit.onclick = () => openEditStudModal(i);
+
             const del = document.createElement('button');
             del.className = 'st-btn a sel';
             del.textContent = 'Удалить';
@@ -682,7 +777,9 @@ function render() {
                     render();
                 }
             };
-            r.appendChild(del);
+            btns.appendChild(edit);
+            btns.appendChild(del);
+            r.appendChild(btns);
         }
         gOut.appendChild(r);
     });
