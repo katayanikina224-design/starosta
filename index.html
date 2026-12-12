@@ -174,7 +174,6 @@ table.ved th.fio-h { position: sticky; left: 0; z-index: 3; }
 <div class="modal no-print" id="modal">
     <div class="modal-box">
         <b>Вход для старосты</b>
-        <div class="sub">Пароль по умолчанию: 1234</div>
         <input type="password" id="passInp" placeholder="Пароль">
         <button class="btn" id="loginOk">Войти</button>
         <button class="btn btn-sec" id="loginCancel">Отмена</button>
@@ -311,7 +310,7 @@ document.getElementById('authBtn').onclick = () => {
 };
 document.getElementById('loginCancel').onclick = () => document.getElementById('modal').classList.remove('open');
 document.getElementById('loginOk').onclick = () => {
-    if (document.getElementById('passInp').value === '1234') {
+    if (document.getElementById('passInp').value === 'qwerty123') {
         admin = true;
         document.body.classList.add('admin');
         document.getElementById('authBtn').textContent = '🔓 Выйти';
