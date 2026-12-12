@@ -61,9 +61,66 @@ table.ved th, table.ved td { border: 1px solid #282d42; padding: 4px 5px; text-a
 table.ved td.fio { text-align: left; position: sticky; left: 0; background: #141722; z-index: 2; font-weight: 500; }
 .circ { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border: 1.5px solid #34d399; border-radius: 50%; color: #34d399; font-weight: 700; }
 
+/* Стартовый экран выбора роли */
+.welcome-screen {
+    position: fixed;
+    inset: 0;
+    background: #0a0b10;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.welcome-screen.hidden { display: none; }
+.welcome-box {
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+}
+.welcome-logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #5865f2, #7c6cff);
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    margin: 0 auto 16px;
+    box-shadow: 0 8px 24px rgba(88,101,242,0.35);
+}
+.role-card {
+    background: #141722;
+    border: 1px solid #222638;
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+    width: 100%;
+    color: #eef0f6;
+}
+.role-card:hover { border-color: #5865f2; transform: translateY(-1px); }
+.role-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #1e2233;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+.role-card.primary .role-icon { background: rgba(88,101,242,0.2); }
+.role-card.student .role-icon { background: rgba(16,185,129,0.18); }
+
 @media print {
     body { background: #fff !important; color: #000 !important; padding: 0 !important; }
-    .head, nav, .no-print, #tab-home, #tab-schedule, #tab-group { display: none !important; }
+    .head, nav, .no-print, #tab-home, #tab-schedule, #tab-group, .welcome-screen { display: none !important; }
     #tab-report { display: block !important; }
     .card { border: none !important; background: #fff !important; padding: 0 !important; box-shadow: none !important; }
     .print-header { display: block !important; color: #000; margin-bottom: 10px; font-size: 12px; }
@@ -75,13 +132,50 @@ table.ved td.fio { text-align: left; position: sticky; left: 0; background: #141
 </style>
 </head>
 <body>
+
+<!-- Начальный экран выбора роли -->
+<div class="welcome-screen" id="welcomeScreen">
+    <div class="welcome-box">
+        <div class="welcome-logo">🎓</div>
+        <h2 style="font-size:22px;font-weight:700;">Староста • ААСК</h2>
+        <div class="sub" style="margin-top:6px;margin-bottom:20px;">Электронный журнал посещаемости и расписание</div>
+
+        <button class="role-card primary" id="roleStarostaBtn">
+            <div class="role-icon">👑</div>
+            <div style="flex:1;">
+                <div style="font-weight:700;font-size:15px;">Я староста</div>
+                <div class="sub">Управление группой ИСиП-41, отметки и ведомость</div>
+            </div>
+            <div style="color:#7c6cff;font-weight:700;">→</div>
+        </button>
+
+        <button class="role-card student" id="roleStudentBtn">
+            <div class="role-icon">🎒</div>
+            <div style="flex:1;">
+                <div style="font-weight:700;font-size:15px;">Я студент</div>
+                <div class="sub">Просмотр расписания недели и своих пропусков</div>
+            </div>
+            <div style="color:#10b981;font-weight:700;">→</div>
+        </button>
+
+        <button class="role-card" id="roleGroupBtn">
+            <div class="role-icon">👥</div>
+            <div style="flex:1;">
+                <div style="font-weight:700;font-size:15px;">Есть группа • ИСиП-41</div>
+                <div class="sub">Открыть журнал группы (3 курс • 25 студентов)</div>
+            </div>
+            <div style="color:#8e96aa;font-weight:700;">→</div>
+        </button>
+    </div>
+</div>
+
 <div class="wrap">
     <div class="head">
-        <div class="user">
-            <div class="av">А</div>
+        <div class="user" id="switchRoleArea" style="cursor:pointer;" title="Сменить роль">
+            <div class="av" id="userAv">А</div>
             <div>
-                <div style="font-weight:700;font-size:16px;" id="greetTitle">Привет, Аникина</div>
-                <div class="sub"><span class="sync-dot" id="syncDot"></span><span id="todayLabel">ИСиП-41 • 3 курс</span></div>
+                <div style="font-weight:700;font-size:16px;" id="greetTitle">Группа ИСиП-41</div>
+                <div class="sub"><span class="sync-dot" id="syncDot"></span><span id="todayLabel">3 курс</span></div>
             </div>
         </div>
         <button class="badge-btn" id="authBtn">🔒 Староста</button>
@@ -192,6 +286,17 @@ table.ved td.fio { text-align: left; position: sticky; left: 0; background: #141
     </div>
 </div>
 
+<!-- Модальное окно выбора студента при входе "Я студент" -->
+<div class="modal" id="studentPickModal">
+    <div class="modal-box">
+        <b>Выберите себя из списка</b>
+        <div class="sub" style="margin-top:4px;">Чтобы сразу видеть расписание и свои часы</div>
+        <select id="studentPickSelect"></select>
+        <button class="btn" id="studentPickOk">Продолжить</button>
+        <button class="btn btn-sec" id="studentPickCancel">Отмена</button>
+    </div>
+</div>
+
 <!-- Модальное окно редактирования ФИО студента -->
 <div class="modal" id="editStudModal">
     <div class="modal-box">
@@ -259,69 +364,27 @@ const FULL_GROUP_LIST = [
     'Шнар Максим Евгеньевич'
 ];
 
-// Точное расписание звонков ААСК (2026–2027) с полупарами и внутренними переменами
 const BELLS_MON = {
-    1: {
-        time: '8:45 – 10:15',
-        inner: '',
-        brk: 'Перемена 10 мин'
-    },
-    2: {
-        time: '10:25 – 12:05',
-        inner: '10:25–11:10 • перемена 10 мин • 11:20–12:05',
-        brk: 'Перемена 45 мин (обед) • 12:10–12:40 «Разговоры о важном» (обед льготников 3-4 к.)'
-    },
-    3: {
-        time: '12:50 – 14:20',
-        inner: '',
-        brk: 'Перемена 20 мин (обед)'
-    },
-    4: {
-        time: '14:40 – 16:10',
-        inner: '',
-        brk: 'Перемена 5 мин'
-    },
-    5: {
-        time: '16:15 – 17:45',
-        inner: '',
-        brk: ''
-    }
+    1: { time: '8:45 – 10:15', inner: '', brk: 'Перемена 10 мин' },
+    2: { time: '10:25 – 12:05', inner: '10:25–11:10 • перемена 10 мин • 11:20–12:05', brk: 'Перемена 45 мин (обед) • 12:10–12:40 «Разговоры о важном» (обед льготников 3-4 к.)' },
+    3: { time: '12:50 – 14:20', inner: '', brk: 'Перемена 20 мин (обед)' },
+    4: { time: '14:40 – 16:10', inner: '', brk: 'Перемена 5 мин' },
+    5: { time: '16:15 – 17:45', inner: '', brk: '' }
 };
 
 const BELLS_OTHER = {
-    1: {
-        time: '8:00 – 9:30',
-        inner: '',
-        brk: 'Перемена 5 мин'
-    },
-    2: {
-        time: '9:35 – 11:15',
-        inner: '9:35–10:20 • перемена 10 мин • 10:30–11:15',
-        brk: 'Перемена 20 мин (обед)'
-    },
-    3: {
-        time: '11:35 – 13:15',
-        inner: '11:35–12:20 • перемена 10 мин (обед льготников 3-4 к. 12:15–12:30) • 12:30–13:15',
-        brk: 'Перемена 20 мин (обед)'
-    },
-    4: {
-        time: '13:35 – 15:05',
-        inner: '',
-        brk: 'Перемена 20 мин (обед)'
-    },
-    5: {
-        time: '15:25 – 16:55',
-        inner: '',
-        brk: 'Перемена 5 мин'
-    },
-    6: {
-        time: '17:00 – 18:30',
-        inner: '',
-        brk: ''
-    }
+    1: { time: '8:00 – 9:30', inner: '', brk: 'Перемена 5 мин' },
+    2: { time: '9:35 – 11:15', inner: '9:35–10:20 • перемена 10 мин • 10:30–11:15', brk: 'Перемена 20 мин (обед)' },
+    3: { time: '11:35 – 13:15', inner: '11:35–12:20 • перемена 10 мин (обед льготников 3-4 к. 12:15–12:30) • 12:30–13:15', brk: 'Перемена 20 мин (обед)' },
+    4: { time: '13:35 – 15:05', inner: '', brk: 'Перемена 20 мин (обед)' },
+    5: { time: '15:25 – 16:55', inner: '', brk: 'Перемена 5 мин' },
+    6: { time: '17:00 – 18:30', inner: '', brk: '' }
 };
 
 let admin = false;
+let currentRole = localStorage.getItem('starosta_role') || '';
+let currentStudentName = localStorage.getItem('starosta_student') || '';
+
 let state = {
     students: FULL_GROUP_LIST.slice(),
     att: {},
@@ -353,6 +416,7 @@ try {
 const dateInp = document.getElementById('dateInp');
 const pairInp = document.getElementById('pairInp');
 const monthInp = document.getElementById('monthInp');
+const welcomeScreen = document.getElementById('welcomeScreen');
 
 function toISO(d) {
     const y = d.getFullYear();
@@ -364,7 +428,75 @@ function toISO(d) {
 const now = new Date();
 dateInp.value = toISO(now);
 monthInp.value = toISO(now).slice(0, 7);
-document.getElementById('todayLabel').textContent = 'ИСиП-41 • 3 курс • ' + now.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
+
+function updateHeaderRole() {
+    const dateStr = now.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
+    if (admin || currentRole === 'starosta') {
+        document.getElementById('greetTitle').textContent = 'Привет, Аникина';
+        document.getElementById('userAv').textContent = 'А';
+        document.getElementById('todayLabel').textContent = 'ИСиП-41 • 3 курс • ' + dateStr;
+    } else if (currentRole === 'student' && currentStudentName) {
+        const parts = currentStudentName.split(' ');
+        const shortName = parts.length >= 2 ? `${parts[0]} ${parts[1]}` : currentStudentName;
+        document.getElementById('greetTitle').textContent = 'Привет, ' + shortName;
+        document.getElementById('userAv').textContent = currentStudentName.charAt(0).toUpperCase();
+        document.getElementById('todayLabel').textContent = 'Студент ИСиП-41 • ' + dateStr;
+    } else {
+        document.getElementById('greetTitle').textContent = 'Группа ИСиП-41';
+        document.getElementById('userAv').textContent = '41';
+        document.getElementById('todayLabel').textContent = '3 курс • ' + dateStr;
+    }
+}
+
+// Логика стартового экрана выбора роли
+if (currentRole) {
+    welcomeScreen.classList.add('hidden');
+    if (currentRole === 'student') goTab('schedule');
+}
+updateHeaderRole();
+
+document.getElementById('switchRoleArea').onclick = () => {
+    welcomeScreen.classList.remove('hidden');
+};
+
+document.getElementById('roleStarostaBtn').onclick = () => {
+    if (admin) {
+        currentRole = 'starosta';
+        localStorage.setItem('starosta_role', 'starosta');
+        welcomeScreen.classList.add('hidden');
+        updateHeaderRole();
+        goTab('home');
+    } else {
+        document.getElementById('modal').classList.add('open');
+        document.getElementById('passInp').focus();
+    }
+};
+
+document.getElementById('roleStudentBtn').onclick = () => {
+    const sel = document.getElementById('studentPickSelect');
+    sel.innerHTML = sortStudentsList(state.students).map(s => `<option value="${s}" ${s === currentStudentName ? 'selected' : ''}>${s}</option>`).join('');
+    document.getElementById('studentPickModal').classList.add('open');
+};
+
+document.getElementById('studentPickCancel').onclick = () => document.getElementById('studentPickModal').classList.remove('open');
+document.getElementById('studentPickOk').onclick = () => {
+    currentStudentName = document.getElementById('studentPickSelect').value;
+    currentRole = 'student';
+    localStorage.setItem('starosta_role', 'student');
+    localStorage.setItem('starosta_student', currentStudentName);
+    document.getElementById('studentPickModal').classList.remove('open');
+    welcomeScreen.classList.add('hidden');
+    updateHeaderRole();
+    goTab('schedule');
+};
+
+document.getElementById('roleGroupBtn').onclick = () => {
+    currentRole = 'group';
+    localStorage.setItem('starosta_role', 'group');
+    welcomeScreen.classList.add('hidden');
+    updateHeaderRole();
+    goTab('schedule');
+};
 
 let weekMonday = getMonday(now);
 
@@ -434,6 +566,7 @@ document.getElementById('authBtn').onclick = () => {
         document.body.classList.remove('admin');
         document.getElementById('authBtn').textContent = '🔒 Староста';
         document.getElementById('authBtn').classList.remove('active');
+        updateHeaderRole();
         render();
     } else {
         document.getElementById('modal').classList.add('open');
@@ -444,11 +577,15 @@ document.getElementById('loginCancel').onclick = () => document.getElementById('
 document.getElementById('loginOk').onclick = () => {
     if (document.getElementById('passInp').value === ADMIN_PASS) {
         admin = true;
+        currentRole = 'starosta';
+        localStorage.setItem('starosta_role', 'starosta');
         document.body.classList.add('admin');
         document.getElementById('authBtn').textContent = '🔓 Выйти';
         document.getElementById('authBtn').classList.add('active');
         document.getElementById('modal').classList.remove('open');
+        welcomeScreen.classList.add('hidden');
         document.getElementById('passInp').value = '';
+        updateHeaderRole();
         render();
     } else {
         alert('Неверный пароль');
@@ -703,7 +840,8 @@ function renderVedomost() {
                 cells += '<td></td>';
             }
         }
-        html += `<tr><td>${idx + 1}</td><td class="fio">${st}</td>${cells}<td><b>${total || ''}</b></td><td>${uvTotal || ''}</td><td>${neuvTotal || ''}</td></tr>`;
+        const highlight = (currentRole === 'student' && st === currentStudentName) ? ' style="background:rgba(88,101,242,0.18);"' : '';
+        html += `<tr${highlight}><td>${idx + 1}</td><td class="fio">${st}</td>${cells}<td><b>${total || ''}</b></td><td>${uvTotal || ''}</td><td>${neuvTotal || ''}</td></tr>`;
     });
 
     html += '</tbody></table>';
@@ -755,6 +893,12 @@ function render() {
         const status = typeof rec === 'string' ? rec : (rec ? rec.status : '');
         const row = document.createElement('div');
         row.className = 'row';
+        if (currentRole === 'student' && s === currentStudentName) {
+            row.style.background = 'rgba(88,101,242,0.12)';
+            row.style.borderRadius = '8px';
+            row.style.paddingLeft = '6px';
+            row.style.paddingRight = '6px';
+        }
 
         let infoHtml = `<div><div><span class="sub" style="margin-right:6px;">${idx + 1}.</span>${s}</div>`;
         if (status === 'a' && typeof rec === 'object') {
