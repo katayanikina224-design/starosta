@@ -1,6 +1,7 @@
 import io
 import os
 import re
+from datetime import datetime
 import requests
 import pandas as pd
 from bs4 import BeautifulSoup
@@ -10,6 +11,15 @@ SUPABASE_URL = "https://" + "aofcmiravpvlbviqlhpj" + ".supabase.co"
 SUPABASE_KEY = os.environ["SUPABASE_KEY"]
 BASE_URL = "https://altask.ru/index.php/staff"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
+
+GROUP_HEADER_RE = re.compile(r"^[А-ЯЁA-Z]{2,}[\s\-]*\d{2,3}")
+TEACHER_RE = re.compile(r"[А-ЯЁ][а-яё\-]+\s+[А-ЯЁ][.,]\s*[А-ЯЁ][.,]")
+
+
+def clean_cell(val):
+    s = re.sub(r"\s+", " ", str(val).strip())
+    return "" if s.lower() in ("nan", "none") else s
+
 
 def get_latest_days():
     resp = requests.get(BASE_URL, headers=HEADERS, timeout=20)
@@ -24,6 +34,7 @@ def get_latest_days():
             if (iso_date, full_url) not in days:
                 days.append((iso_date, full_url))
     return days[:7]
+
 
 def find_excel_url(day_url):
     resp = requests.get(day_url, headers=HEADERS, timeout=20)
@@ -45,54 +56,86 @@ def find_excel_url(day_url):
             return urljoin(day_url, a["href"])
     return None
 
-def parse_group_schedule(excel_bytes):
+
+def parse_group_schedule(excel_bytes, iso_date=None):
     sheets = pd.read_excel(io.BytesIO(excel_bytes), sheet_name=None, header=None)
     group_pattern = re.compile(r"исип[\s\-]*41\b", re.I)
+    is_monday = False
+    if iso_date:
+        try:
+            is_monday = datetime.strptime(iso_date, "%Y-%m-%d").weekday() == 0
+        except ValueError:
+            pass
 
     for _, df in sheets.items():
         df = df.fillna("")
         rows, cols = df.shape
         for r in range(rows):
             for c in range(cols):
-                cell_val = str(df.iat[r, c]).strip()
-                if group_pattern.search(cell_val):
-                    # В Excel ААСК после шапки ИСИП-41 идёт 1 пустая строка (r+1),
-                    # а дальше строго по 2 строки на каждую пару:
-                    # 1-я пара: r+2 (предмет), r+3 (преподаватель и каб.)
-                    # 2-я пара: r+4 (предмет), r+5 (преподаватель и каб.) и т.д.
-                    # Если 1-я пара — окно (пустая ячейка), фиксированный шаг не сбивает остальные пары!
-                    start_r = r + 2
-                    if start_r < rows and not str(df.iat[start_r, c]).strip():
-                        # Проверяем, не 2 ли пустые строки после шапки
-                        if start_r + 1 < rows and not str(df.iat[start_r + 1, c]).strip():
-                            if start_r + 2 < rows and str(df.iat[start_r + 2, c]).strip():
-                                start_r = r + 3
+                cell_val = clean_cell(df.iat[r, c])
+                if not group_pattern.search(cell_val):
+                    continue
 
-                    lessons = []
-                    for pair_idx in range(6):
-                        subj_r = start_r + pair_idx * 2
-                        teach_r = subj_r + 1
-                        if subj_r >= rows:
-                            break
+                c_left = max(0, c - 4)
+                c_right = min(cols, c + 5)
 
-                        subj = re.sub(r"\s+", " ", str(df.iat[subj_r, c]).strip())
-                        # Останавливаемся, если дошли до следующей шапки групп
-                        if re.match(r"^[А-ЯЁA-Z]{2,}[\s\-]*\d{2,3}", subj):
-                            break
+                # После шапки ИСИП-41 идёт 1 пустая строка (r+1), а пары начинаются с r+2.
+                # Проверяем соседние столбцы, чтобы пустая 1-я пара у нашей группы не сдвигала сетку.
+                start_r = r + 2
+                if start_r < rows:
+                    row_has_any = any(clean_cell(df.iat[start_r, cc]) for cc in range(c_left, c_right))
+                    if not row_has_any and start_r + 1 < rows:
+                        next_has_any = any(clean_cell(df.iat[start_r + 1, cc]) for cc in range(c_left, c_right))
+                        if next_has_any:
+                            start_r = r + 3
 
-                        teach = ""
-                        if teach_r < rows:
-                            t_raw = re.sub(r"\s+", " ", str(df.iat[teach_r, c]).strip())
-                            if t_raw and not re.match(r"^[А-ЯЁA-Z]{2,}[\s\-]*\d{2,3}", t_raw):
-                                teach = t_raw
+                lessons = []
+                row_cursor = start_r
 
-                        if subj and subj.lower() not in ("nan", "none"):
-                            line = f"{pair_idx + 1} пара: {subj}" + (f" — {teach}" if teach else "")
-                            lessons.append(line)
+                for pair_idx in range(6):
+                    if row_cursor >= rows:
+                        break
 
-                    if lessons:
-                        return "\n".join(lessons)
+                    # В понедельник для 3-4 курса между 2-й и 3-й парой идёт 1 строка «Разговоры о важном» (12:10–12:40)
+                    if pair_idx == 2:
+                        cur_text = clean_cell(df.iat[row_cursor, c])
+                        teachers_here = sum(
+                            1 for cc in range(c_left, c_right)
+                            if TEACHER_RE.search(clean_cell(df.iat[row_cursor, cc]))
+                        )
+                        teachers_next = sum(
+                            1 for cc in range(c_left, c_right)
+                            if row_cursor + 1 < rows and TEACHER_RE.search(clean_cell(df.iat[row_cursor + 1, cc]))
+                        )
+                        if (teachers_here >= 2 and teachers_next == 0) or (
+                            is_monday and cur_text and TEACHER_RE.search(cur_text) and teachers_next == 0
+                        ):
+                            if cur_text and not GROUP_HEADER_RE.match(cur_text):
+                                lessons.append(f"РВ: Разговоры о важном — {cur_text}")
+                            row_cursor += 1
+                            if row_cursor >= rows:
+                                break
+
+                    subj = clean_cell(df.iat[row_cursor, c])
+                    if subj and GROUP_HEADER_RE.match(subj):
+                        break
+
+                    teach = ""
+                    if row_cursor + 1 < rows:
+                        t_raw = clean_cell(df.iat[row_cursor + 1, c])
+                        if t_raw and not GROUP_HEADER_RE.match(t_raw):
+                            teach = t_raw
+
+                    if subj:
+                        line = f"{pair_idx + 1} пара: {subj}" + (f" — {teach}" if teach else "")
+                        lessons.append(line)
+
+                    row_cursor += 2
+
+                if lessons:
+                    return "\n".join(lessons)
     return None
+
 
 def update_supabase(new_schedules):
     if not new_schedules:
@@ -127,6 +170,7 @@ def update_supabase(new_schedules):
         patch.raise_for_status()
         print("База Supabase успешно обновлена!")
 
+
 if __name__ == "__main__":
     found = {}
     for iso_date, day_url in get_latest_days():
@@ -135,7 +179,7 @@ if __name__ == "__main__":
             continue
         file_resp = requests.get(excel_url, headers=HEADERS, timeout=30)
         if file_resp.ok:
-            text = parse_group_schedule(file_resp.content)
+            text = parse_group_schedule(file_resp.content, iso_date=iso_date)
             if text:
                 found[iso_date] = text
     update_supabase(found)

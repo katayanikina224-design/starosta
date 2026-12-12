@@ -244,7 +244,7 @@ table.ved tr.me-row td { background: rgba(88,101,242,0.14); }
             <input type="file" id="ocrFile" accept="image/*" style="display:none;">
             <button type="button" class="btn btn-sec" id="ocrBtn">📸 Распознать со скриншота</button>
             <div id="ocrStatus" class="sub" style="margin-top:4px;"></div>
-            <textarea id="schedInp" placeholder="1 пара: 08:30 — МДК 01.01 (каб. 204)&#10;2 пара: 10:15 — Базы данных (каб. 305)"></textarea>
+            <textarea id="schedInp" placeholder="1 пара: МДК 01.01 — Иванов И.И. 204&#10;2 пара: Базы данных — Петров П.П. 305&#10;РВ: Разговоры о важном — Клепикова Н.Н. 01"></textarea>
             <button type="button" class="btn" id="saveSchedBtn">✅ Сохранить на эту дату</button>
         </div>
     </div>
@@ -446,9 +446,11 @@ const FULL_GROUP_LIST = [
     'Шнар Максим Евгеньевич'
 ];
 
+// Для 3–4 курса в понедельник 1 пара с 8:45, а «Разговоры о важном» — в 12:10–12:40
 const BELLS_MON = {
     1: { time: '8:45 – 10:15', inner: '', brk: 'Перемена 10 мин' },
-    2: { time: '10:25 – 12:05', inner: '10:25–11:10 • перемена 10 мин • 11:20–12:05', brk: 'Перемена 45 мин (обед) • 12:10–12:40 «Разговоры о важном» (обед льготников 3-4 к.)' },
+    2: { time: '10:25 – 12:05', inner: '10:25–11:10 • перемена 10 мин • 11:20–12:05', brk: 'Перемена 5 мин' },
+    rv: { time: '12:10 – 12:40', brk: 'Перемена 10 мин' },
     3: { time: '12:50 – 14:20', inner: '', brk: 'Перемена 20 мин (обед)' },
     4: { time: '14:40 – 16:10', inner: '', brk: 'Перемена 5 мин' },
     5: { time: '16:15 – 17:45', inner: '', brk: '' }
@@ -466,22 +468,19 @@ const BELLS_OTHER = {
 function hm(h, m) { return h * 3600 + m * 60; }
 
 const SLOTS_MON = [
-    { start: hm(8,0),  end: hm(8,5),   kind: 'special', title: 'Гимн России' },
-    { start: hm(8,5),  end: hm(8,35),  kind: 'special', title: '«Разговоры о важном»' },
-    { start: hm(8,35), end: hm(8,45),  kind: 'break',   title: 'Перемена перед 1 парой', nextPair: 1 },
-    { start: hm(8,45), end: hm(10,15), kind: 'pair',    pair: 1, title: '1 пара' },
-    { start: hm(10,15),end: hm(10,25), kind: 'break',   title: 'Перемена перед 2 парой', nextPair: 2 },
-    { start: hm(10,25),end: hm(11,10), kind: 'pair',    pair: 2, title: '2 пара (1-й час)' },
-    { start: hm(11,10),end: hm(11,20), kind: 'break',   title: 'Перемена внутри 2 пары', nextPair: 2 },
-    { start: hm(11,20),end: hm(12,5),  kind: 'pair',    pair: 2, title: '2 пара (2-й час)' },
-    { start: hm(12,5), end: hm(12,10), kind: 'break',   title: 'Перемена', nextPair: null },
-    { start: hm(12,10),end: hm(12,40), kind: 'special', title: '«Разговоры о важном» / обед льготников' },
-    { start: hm(12,40),end: hm(12,50), kind: 'break',   title: 'Перемена перед 3 парой', nextPair: 3 },
-    { start: hm(12,50),end: hm(14,20), kind: 'pair',    pair: 3, title: '3 пара' },
-    { start: hm(14,20),end: hm(14,40), kind: 'break',   title: 'Перемена (обед)', nextPair: 4 },
-    { start: hm(14,40),end: hm(16,10), kind: 'pair',    pair: 4, title: '4 пара' },
-    { start: hm(16,10),end: hm(16,15), kind: 'break',   title: 'Перемена перед 5 парой', nextPair: 5 },
-    { start: hm(16,15),end: hm(17,45), kind: 'pair',    pair: 5, title: '5 пара' }
+    { start: hm(8,45),  end: hm(10,15), kind: 'pair',    pair: 1, title: '1 пара' },
+    { start: hm(10,15), end: hm(10,25), kind: 'break',   title: 'Перемена перед 2 парой', nextPair: 2 },
+    { start: hm(10,25), end: hm(11,10), kind: 'pair',    pair: 2, title: '2 пара (1-й час)' },
+    { start: hm(11,10), end: hm(11,20), kind: 'break',   title: 'Перемена внутри 2 пары', nextPair: 2 },
+    { start: hm(11,20), end: hm(12,5),  kind: 'pair',    pair: 2, title: '2 пара (2-й час)' },
+    { start: hm(12,5),  end: hm(12,10), kind: 'break',   title: 'Перемена перед «Разговорами о важном»', nextPair: null },
+    { start: hm(12,10), end: hm(12,40), kind: 'special', title: '«Разговоры о важном» / обед льготников 3–4 к.' },
+    { start: hm(12,40), end: hm(12,50), kind: 'break',   title: 'Перемена перед 3 парой', nextPair: 3 },
+    { start: hm(12,50), end: hm(14,20), kind: 'pair',    pair: 3, title: '3 пара' },
+    { start: hm(14,20), end: hm(14,40), kind: 'break',   title: 'Перемена (обед)', nextPair: 4 },
+    { start: hm(14,40), end: hm(16,10), kind: 'pair',    pair: 4, title: '4 пара' },
+    { start: hm(16,10), end: hm(16,15), kind: 'break',   title: 'Перемена перед 5 парой', nextPair: 5 },
+    { start: hm(16,15), end: hm(17,45), kind: 'pair',    pair: 5, title: '5 пара' }
 ];
 
 const SLOTS_OTHER = [
@@ -1065,12 +1064,16 @@ function formatDayLessons(text, dayIndex, activePairNum) {
     const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
     let out = '';
 
-    if (isMonday) {
-        out += `<div class="lesson special"><span class="time-badge">8:00 – 8:35</span>Гимн России (8:00–8:05) • «Разговоры о важном» (8:05–8:35)</div>`;
-        out += `<div class="break-line">⏳ Перемена 10 мин</div>`;
-    }
-
     lines.forEach((line, idx) => {
+        const rvMatch = line.match(/^РВ:\s*(.+)$/i);
+        if (rvMatch) {
+            out += `<div class="lesson special"><span class="time-badge">12:10 – 12:40</span>${escHtml(rvMatch[1])}</div>`;
+            if (idx < lines.length - 1) {
+                out += `<div class="break-line">⏳ Перемена 10 мин</div>`;
+            }
+            return;
+        }
+
         const m = line.match(/^(\d+)\s*пара:\s*(.+)$/i);
         if (m) {
             const pNum = parseInt(m[1], 10);
@@ -1081,7 +1084,14 @@ function formatDayLessons(text, dayIndex, activePairNum) {
             const innerHtml = (bell && bell.inner) ? `<div><span class="sub-bells">⏱ ${bell.inner}</span></div>` : '';
             out += `<div class="lesson${isNow ? ' now' : ''}">${timeHtml}<b>${pNum} пара:</b> ${content}${isNow ? ' <span class="today-tag">Сейчас</span>' : ''}${innerHtml}</div>`;
             if (bell && bell.brk && idx < lines.length - 1) {
-                out += `<div class="break-line">☕ ${bell.brk}</div>`;
+                let brkText = bell.brk;
+                if (isMonday && pNum === 2) {
+                    const nextLine = lines[idx + 1] || '';
+                    if (!/^РВ:/i.test(nextLine)) {
+                        brkText = 'Перемена 45 мин (12:10–12:40 «Разговоры о важном» / обед)';
+                    }
+                }
+                out += `<div class="break-line">☕ ${brkText}</div>`;
             }
         } else {
             out += `<div class="lesson">${escHtml(line)}</div>`;
@@ -1123,10 +1133,8 @@ function getLiveBellState() {
     if (pairNums.length) {
         const maxP = pairNums[pairNums.length - 1];
         const minP = pairNums[0];
-        if (dow !== 1) {
-            const firstSlot = slots.find(sl => sl.pair === minP);
-            if (firstSlot) firstStart = firstSlot.start;
-        }
+        const firstSlot = slots.find(sl => sl.pair === minP);
+        if (firstSlot) firstStart = firstSlot.start;
         const lastSlot = [...slots].reverse().find(sl => sl.pair === maxP);
         if (lastSlot) lastEnd = lastSlot.end;
     }
@@ -1137,7 +1145,7 @@ function getLiveBellState() {
             mode: 'wait',
             badge: 'До начала пар',
             clock: fmtCountdown(firstStart - curSec),
-            line: (dow === 1 ? 'В 8:00 — Гимн России и «Разговоры о важном»' : (firstSubj ? `Первая пара (${pairNums[0]}): ${firstSubj}` : 'Скоро начало занятий')),
+            line: firstSubj ? `Начало (${pairNums[0]} пара): ${firstSubj}` : 'Скоро начало занятий',
             activePair: null,
             dow,
             text
@@ -1268,7 +1276,6 @@ function renderStudentCabinet() {
     document.getElementById('myNeuvHours').textContent = neuv + ' ч';
     document.getElementById('myLateInfo').textContent = lateCount > 0 ? `Опозданий в этом месяце: ${lateCount}` : '';
 
-    // Показываем отправленные уведомления студента (сегодня и будущие)
     const todayIso = toISO(new Date());
     const myNoticesEl = document.getElementById('myNoticesList');
     const grouped = {};
