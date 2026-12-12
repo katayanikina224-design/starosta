@@ -35,6 +35,7 @@ input, textarea, select { width: 100%; background: #0f121b; border: 1px solid #2
 textarea { min-height: 85px; }
 .lesson { background: #1a1e2e; padding: 10px 12px; border-radius: 10px; border-left: 3px solid #7c6cff; margin-top: 6px; font-size: 13.5px; line-height: 1.45; }
 .lesson.special { border-left-color: #10b981; background: rgba(16,185,129,0.08); }
+.lesson.now { border-left-color: #f59e0b; background: rgba(245,158,11,0.12); }
 .time-badge { display: inline-block; background: rgba(124,108,255,0.16); color: #a599ff; font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px; margin-right: 6px; }
 .sub-bells { margin-top: 5px; font-size: 11.5px; color: #94a3b8; background: rgba(15,18,27,0.65); padding: 4px 8px; border-radius: 6px; display: inline-block; }
 .break-line { font-size: 11.5px; color: #7c8499; padding: 3px 10px; display: flex; align-items: center; gap: 6px; }
@@ -53,6 +54,26 @@ nav { position: fixed; bottom: 0; left: 0; right: 0; background: #11141d; border
 .nav-btn.active { color: #7c6cff; font-weight: 600; }
 body.student-mode .nav-btn[data-t="group"] { display: none; }
 
+/* Личный кабинет студента */
+.cabinet-card { background: linear-gradient(160deg, #171b2b 0%, #141722 100%); border: 1px solid #2d3452; }
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.stat-box { background: #0f121b; border: 1px solid #23283d; border-radius: 12px; padding: 10px 8px; text-align: center; }
+.stat-val { font-size: 19px; font-weight: 800; line-height: 1.2; }
+.stat-lbl { font-size: 11px; color: #8e96aa; margin-top: 3px; }
+.timer-box { background: #0f121b; border: 1px solid #252b42; border-radius: 12px; padding: 12px; margin-top: 12px; }
+.timer-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.timer-badge { font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: rgba(88,101,242,0.18); color: #a5b4fc; }
+.timer-badge.live { background: rgba(16,185,129,0.18); color: #34d399; }
+.timer-badge.brk { background: rgba(245,158,11,0.18); color: #fbbf24; }
+.timer-clock { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #eef0f6; }
+.notice-pill { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; padding: 4px 8px; border-radius: 8px; margin-top: 5px; background: rgba(245,158,11,0.14); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+.accept-notice-btn { background: #10b981; color: #0a0b10; border: none; border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+.notices-banner { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.35); color: #fcd34d; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; margin-top: 10px; }
+.my-notice-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #0f121b; border: 1px solid #23283d; border-radius: 10px; padding: 8px 10px; margin-top: 6px; font-size: 12.5px; }
+.pair-checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.pair-chk { background: #0f121b; border: 1px solid #282d42; border-radius: 8px; padding: 7px 6px; text-align: center; font-size: 12.5px; cursor: pointer; user-select: none; color: #9aa0b0; }
+.pair-chk.sel { background: rgba(88,101,242,0.22); border-color: #5865f2; color: #fff; font-weight: 600; }
+
 /* Стартовый экран выбора роли */
 .welcome-screen { position: fixed; inset: 0; background: #0a0b10; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
 .welcome-screen.hidden { display: none; }
@@ -63,9 +84,9 @@ body.student-mode .nav-btn[data-t="group"] { display: none; }
 .role-ico { width: 44px; height: 44px; border-radius: 12px; background: #1e2336; display: grid; place-items: center; font-size: 22px; flex-shrink: 0; }
 
 /* Модальные окна поверх стартового экрана */
-.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); place-items: center; padding: 16px; z-index: 100; }
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); place-items: center; padding: 16px; z-index: 100; overflow-y: auto; }
 .modal.open { display: grid; }
-.modal-box { background: #141722; border: 1px solid #282d42; padding: 20px; border-radius: 16px; width: 100%; max-width: 360px; }
+.modal-box { background: #141722; border: 1px solid #282d42; padding: 20px; border-radius: 16px; width: 100%; max-width: 370px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .chip { background: #1e2233; border: 1px solid #2e344d; color: #cbd5e1; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
 .table-wrap { overflow-x: auto; margin-top: 10px; border-radius: 8px; border: 1px solid #282d42; }
@@ -109,7 +130,7 @@ table.ved tr.me-row td { background: rgba(88,101,242,0.14); }
             <div class="role-ico">🎒</div>
             <div>
                 <div style="font-weight:700;font-size:15px;">Я студент</div>
-                <div class="sub">Выбрать себя из списка, смотреть расписание и свои пропуски</div>
+                <div class="sub">Личный кабинет: мои пропуски, таймер пар и связь со старостой</div>
             </div>
         </button>
 
@@ -135,8 +156,52 @@ table.ved tr.me-row td { background: rgba(88,101,242,0.14); }
         <button type="button" class="badge-btn" id="authBtn">🔒 Староста</button>
     </div>
 
-    <!-- Вкладка 1: Журнал посещаемости -->
+    <!-- Вкладка 1: Кабинет студента / Журнал посещаемости -->
     <div id="tab-home" class="tab active">
+
+        <!-- Личный кабинет студента (виден только вошедшему студенту) -->
+        <div class="card cabinet-card" id="studentCabinet" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                    <div style="font-weight:700;font-size:15px;" id="cabStudentName">Личный кабинет</div>
+                    <div class="sub">Пропуски за <span id="cabMonthLabel">месяц</span></div>
+                </div>
+                <button type="button" class="btn btn-sec btn-sm" id="openChangePassBtn">🔑 Пароль</button>
+            </div>
+
+            <!-- Счётчик пропущенных часов -->
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-val" id="myTotalHours">0 ч</div>
+                    <div class="stat-lbl">Всего (<span id="myTotalPairs">0</span> пар)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" style="color:#34d399;" id="myUvHours">0 ч</div>
+                    <div class="stat-lbl">⭕ Уважит.</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" style="color:#f87171;" id="myNeuvHours">0 ч</div>
+                    <div class="stat-lbl">❌ Неуваж.</div>
+                </div>
+            </div>
+            <div class="sub" id="myLateInfo" style="margin-top:6px;"></div>
+
+            <!-- Таймер и «Мои пары сегодня» -->
+            <div class="timer-box">
+                <div class="timer-top">
+                    <span class="timer-badge" id="timerStatusBadge">Загрузка...</span>
+                    <span class="timer-clock" id="timerCountdown">--:--</span>
+                </div>
+                <div class="sub" id="timerSubjLine" style="margin-top:6px;color:#cbd5e1;"></div>
+                <button type="button" class="btn btn-sec btn-sm" id="toggleTodayPairsBtn" style="width:100%;margin-top:10px;">📅 Мои пары сегодня ▾</button>
+                <div id="todayLessonsDrawer" style="display:none;margin-top:8px;"></div>
+            </div>
+
+            <!-- Уведомление старосте -->
+            <button type="button" class="btn" id="openNoticeBtn" style="margin-top:12px;">📩 Предупредить старосту (Не буду / Опоздаю)</button>
+            <div id="myNoticesList" style="margin-top:6px;"></div>
+        </div>
+
         <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                 <span style="font-weight:700;">Отметка посещаемости</span>
@@ -150,8 +215,10 @@ table.ved tr.me-row td { background: rgba(88,101,242,0.14); }
                     <option value="3">3 пара</option>
                     <option value="4">4 пара</option>
                     <option value="5">5 пара</option>
+                    <option value="6">6 пара</option>
                 </select>
             </div>
+            <div id="noticesSummaryBanner" style="display:none;" class="notices-banner"></div>
             <div id="attList" style="margin-top:10px;"></div>
         </div>
     </div>
@@ -223,7 +290,7 @@ table.ved tr.me-row td { background: rgba(88,101,242,0.14); }
 </div>
 
 <nav>
-    <button type="button" class="nav-btn active" data-t="home"><span>✅</span><span>Журнал</span></button>
+    <button type="button" class="nav-btn active" data-t="home"><span>✅</span><span id="navHomeLabel">Журнал</span></button>
     <button type="button" class="nav-btn" data-t="schedule"><span>📅</span><span>Неделя</span></button>
     <button type="button" class="nav-btn" data-t="group"><span>👥</span><span>Группа</span></button>
     <button type="button" class="nav-btn" data-t="report"><span>📊</span><span>Ведомость</span></button>
@@ -240,14 +307,75 @@ table.ved tr.me-row td { background: rgba(88,101,242,0.14); }
     </div>
 </div>
 
-<!-- Модальное окно выбора студента -->
+<!-- Модальное окно входа студента (выбор + личный пароль) -->
 <div class="modal" id="studentPickModal">
     <div class="modal-box">
-        <b>Выберите себя из списка</b>
+        <b>Вход для студента</b>
         <div class="sub" style="margin-top:4px;">Группа ИСиП-41</div>
         <select id="studentPickSelect" style="margin-top:10px;"></select>
-        <button type="button" class="btn" id="confirmStudentBtn">Продолжить</button>
+        <div class="sub" id="studentPassLabel" style="margin-top:10px;">Введите ваш личный пароль</div>
+        <input type="password" id="studentPassInp" placeholder="Ваш личный пароль">
+        <div class="sub" style="margin-top:6px;font-size:11.5px;">Забыли пароль? Попросите старосту сбросить его в разделе «Группа».</div>
+        <button type="button" class="btn" id="confirmStudentBtn">Войти в кабинет</button>
         <button type="button" class="btn btn-sec" id="cancelStudentBtn">Отмена</button>
+    </div>
+</div>
+
+<!-- Модальное окно смены пароля студента -->
+<div class="modal" id="changePassModal">
+    <div class="modal-box">
+        <b>Смена личного пароля</b>
+        <div class="sub" style="margin-top:4px;">Введите текущий и новый пароль</div>
+        <input type="password" id="oldPassInp" placeholder="Текущий пароль">
+        <input type="password" id="newPassInp" placeholder="Новый пароль (минимум 3 символа)">
+        <input type="password" id="newPass2Inp" placeholder="Повторите новый пароль">
+        <button type="button" class="btn" id="saveChangePassBtn">Сохранить пароль</button>
+        <button type="button" class="btn btn-sec" id="cancelChangePassBtn">Отмена</button>
+    </div>
+</div>
+
+<!-- Модальное окно уведомления старосте -->
+<div class="modal" id="noticeModal">
+    <div class="modal-box">
+        <b>Предупредить старосту</b>
+        <div class="sub" style="margin-top:4px;">Заявка появится в журнале рядом с вашей фамилией</div>
+
+        <div style="display:flex;gap:8px;margin-top:10px;">
+            <button type="button" class="btn btn-sm" id="noticeKindAbsentBtn" style="flex:1;background:#ef4444;color:#fff;">🚫 Меня не будет</button>
+            <button type="button" class="btn btn-sm btn-sec" id="noticeKindLateBtn" style="flex:1;">⏰ Опоздаю</button>
+        </div>
+
+        <div id="noticeExcuseBox" style="display:flex;gap:8px;margin-top:8px;">
+            <button type="button" class="btn btn-sm" id="noticeUvBtn" style="flex:1;background:#10b981;color:#0a0b10;">⭕ Уваж. (справка)</button>
+            <button type="button" class="btn btn-sm btn-sec" id="noticeNeuvBtn" style="flex:1;">❌ Без справки</button>
+        </div>
+
+        <div class="sub" style="margin-top:10px;">Дата:</div>
+        <input type="date" id="noticeDateInp" style="margin-top:4px;">
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+            <span class="sub" style="margin:0;">Какие пары:</span>
+            <button type="button" class="btn btn-sec btn-sm" id="noticeAllDayBtn" style="padding:3px 8px;font-size:11px;">Весь день</button>
+        </div>
+        <div class="pair-checks" id="noticePairChecks">
+            <div class="pair-chk sel" data-p="1">1 пара</div>
+            <div class="pair-chk" data-p="2">2 пара</div>
+            <div class="pair-chk" data-p="3">3 пара</div>
+            <div class="pair-chk" data-p="4">4 пара</div>
+            <div class="pair-chk" data-p="5">5 пара</div>
+            <div class="pair-chk" data-p="6">6 пара</div>
+        </div>
+
+        <div class="chips" id="noticeChips">
+            <span class="chip">Заболел, иду к врачу</span>
+            <span class="chip">Есть справка</span>
+            <span class="chip">По заявлению</span>
+            <span class="chip">Опоздаю на 15 мин</span>
+            <span class="chip">Транспорт / пробки</span>
+        </div>
+        <input type="text" id="noticeReasonInp" placeholder="Причина или комментарий">
+        <button type="button" class="btn" id="saveNoticeBtn">Отправить старосте</button>
+        <button type="button" class="btn btn-sec" id="cancelNoticeBtn">Отмена</button>
     </div>
 </div>
 
@@ -335,19 +463,64 @@ const BELLS_OTHER = {
     6: { time: '17:00 – 18:30', inner: '', brk: '' }
 };
 
+function hm(h, m) { return h * 3600 + m * 60; }
+
+const SLOTS_MON = [
+    { start: hm(8,0),  end: hm(8,5),   kind: 'special', title: 'Гимн России' },
+    { start: hm(8,5),  end: hm(8,35),  kind: 'special', title: '«Разговоры о важном»' },
+    { start: hm(8,35), end: hm(8,45),  kind: 'break',   title: 'Перемена перед 1 парой', nextPair: 1 },
+    { start: hm(8,45), end: hm(10,15), kind: 'pair',    pair: 1, title: '1 пара' },
+    { start: hm(10,15),end: hm(10,25), kind: 'break',   title: 'Перемена перед 2 парой', nextPair: 2 },
+    { start: hm(10,25),end: hm(11,10), kind: 'pair',    pair: 2, title: '2 пара (1-й час)' },
+    { start: hm(11,10),end: hm(11,20), kind: 'break',   title: 'Перемена внутри 2 пары', nextPair: 2 },
+    { start: hm(11,20),end: hm(12,5),  kind: 'pair',    pair: 2, title: '2 пара (2-й час)' },
+    { start: hm(12,5), end: hm(12,10), kind: 'break',   title: 'Перемена', nextPair: null },
+    { start: hm(12,10),end: hm(12,40), kind: 'special', title: '«Разговоры о важном» / обед льготников' },
+    { start: hm(12,40),end: hm(12,50), kind: 'break',   title: 'Перемена перед 3 парой', nextPair: 3 },
+    { start: hm(12,50),end: hm(14,20), kind: 'pair',    pair: 3, title: '3 пара' },
+    { start: hm(14,20),end: hm(14,40), kind: 'break',   title: 'Перемена (обед)', nextPair: 4 },
+    { start: hm(14,40),end: hm(16,10), kind: 'pair',    pair: 4, title: '4 пара' },
+    { start: hm(16,10),end: hm(16,15), kind: 'break',   title: 'Перемена перед 5 парой', nextPair: 5 },
+    { start: hm(16,15),end: hm(17,45), kind: 'pair',    pair: 5, title: '5 пара' }
+];
+
+const SLOTS_OTHER = [
+    { start: hm(8,0),  end: hm(9,30),  kind: 'pair',  pair: 1, title: '1 пара' },
+    { start: hm(9,30), end: hm(9,35),  kind: 'break', title: 'Перемена перед 2 парой', nextPair: 2 },
+    { start: hm(9,35), end: hm(10,20), kind: 'pair',  pair: 2, title: '2 пара (1-й час)' },
+    { start: hm(10,20),end: hm(10,30), kind: 'break', title: 'Перемена внутри 2 пары', nextPair: 2 },
+    { start: hm(10,30),end: hm(11,15), kind: 'pair',  pair: 2, title: '2 пара (2-й час)' },
+    { start: hm(11,15),end: hm(11,35), kind: 'break', title: 'Перемена (обед)', nextPair: 3 },
+    { start: hm(11,35),end: hm(12,20), kind: 'pair',  pair: 3, title: '3 пара (1-й час)' },
+    { start: hm(12,20),end: hm(12,30), kind: 'break', title: 'Перемена внутри 3 пары', nextPair: 3 },
+    { start: hm(12,30),end: hm(13,15), kind: 'pair',  pair: 3, title: '3 пара (2-й час)' },
+    { start: hm(13,15),end: hm(13,35), kind: 'break', title: 'Перемена (обед)', nextPair: 4 },
+    { start: hm(13,35),end: hm(15,5),  kind: 'pair',  pair: 4, title: '4 пара' },
+    { start: hm(15,5), end: hm(15,25), kind: 'break', title: 'Перемена (обед)', nextPair: 5 },
+    { start: hm(15,25),end: hm(16,55), kind: 'pair',  pair: 5, title: '5 пара' },
+    { start: hm(16,55),end: hm(17,0),  kind: 'break', title: 'Перемена перед 6 парой', nextPair: 6 },
+    { start: hm(17,0), end: hm(18,30), kind: 'pair',  pair: 6, title: '6 пара' }
+];
+
 let admin = false;
 let currentStudentName = localStorage.getItem('starosta_my_name') || '';
 let state = {
     students: FULL_GROUP_LIST.slice(),
     att: {},
-    sched: {}
+    sched: {},
+    notices: {},
+    passwords: {}
 };
+
+function escHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 
 function sortStudentsList(list) {
     return list.slice().sort((a, b) => a.trim().localeCompare(b.trim(), 'ru', { sensitivity: 'base' }));
 }
 
-function renameStudentInAtt(oldName, newName) {
+function renameStudentData(oldName, newName) {
     if (!oldName || !newName || oldName === newName) return;
     Object.keys(state.att || {}).forEach(k => {
         if (state.att[k] && Object.prototype.hasOwnProperty.call(state.att[k], oldName)) {
@@ -355,6 +528,16 @@ function renameStudentInAtt(oldName, newName) {
             delete state.att[k][oldName];
         }
     });
+    Object.keys(state.notices || {}).forEach(k => {
+        if (state.notices[k] && Object.prototype.hasOwnProperty.call(state.notices[k], oldName)) {
+            state.notices[k][newName] = state.notices[k][oldName];
+            delete state.notices[k][oldName];
+        }
+    });
+    if (state.passwords && Object.prototype.hasOwnProperty.call(state.passwords, oldName)) {
+        state.passwords[newName] = state.passwords[oldName];
+        delete state.passwords[oldName];
+    }
 }
 
 try {
@@ -362,6 +545,8 @@ try {
     if (cached && cached.students) {
         state = cached;
         state.students = sortStudentsList(state.students);
+        state.notices = state.notices || {};
+        state.passwords = state.passwords || {};
     }
 } catch (e) {}
 
@@ -395,7 +580,9 @@ function updateHeaderRole() {
     const av = document.getElementById('userAvatar');
     const lbl = document.getElementById('todayLabel');
     const authBtn = document.getElementById('authBtn');
-    const dateStr = now.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' });
+    const navHomeLabel = document.getElementById('navHomeLabel');
+    const dNow = new Date();
+    const dateStr = dNow.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' });
 
     if (admin) {
         document.body.classList.remove('student-mode');
@@ -404,6 +591,7 @@ function updateHeaderRole() {
         lbl.textContent = 'ИСиП-41 • ' + dateStr + ' • Сменить роль ▾';
         authBtn.textContent = '🔓 Выйти';
         authBtn.classList.add('active');
+        navHomeLabel.textContent = 'Журнал';
     } else if (currentStudentName) {
         document.body.classList.add('student-mode');
         const shortName = currentStudentName.split(' ').slice(0, 2).join(' ');
@@ -412,6 +600,7 @@ function updateHeaderRole() {
         lbl.textContent = 'Студент ИСиП-41 • Сменить роль ▾';
         authBtn.textContent = '🔒 Староста';
         authBtn.classList.remove('active');
+        navHomeLabel.textContent = 'Кабинет';
     } else {
         document.body.classList.add('student-mode');
         greet.textContent = 'Группа ИСиП-41 • 3 курс';
@@ -419,6 +608,7 @@ function updateHeaderRole() {
         lbl.textContent = dateStr + ' • Сменить роль ▾';
         authBtn.textContent = '🔒 Староста';
         authBtn.classList.remove('active');
+        navHomeLabel.textContent = 'Журнал';
     }
 }
 
@@ -435,12 +625,30 @@ document.getElementById('roleStarostaBtn').onclick = function() {
     setTimeout(() => document.getElementById('passInp').focus(), 50);
 };
 
+function updateStudentPickPassUI() {
+    const sel = document.getElementById('studentPickSelect');
+    const name = sel.value;
+    const lbl = document.getElementById('studentPassLabel');
+    const inp = document.getElementById('studentPassInp');
+    inp.value = '';
+    if (state.passwords && state.passwords[name]) {
+        lbl.textContent = 'Введите ваш личный пароль';
+        inp.placeholder = 'Ваш личный пароль';
+    } else {
+        lbl.textContent = 'Первый вход: придумайте свой личный пароль';
+        inp.placeholder = 'Придумайте пароль (от 3 символов)';
+    }
+}
+
 document.getElementById('roleStudentBtn').onclick = function() {
     const sel = document.getElementById('studentPickSelect');
     const sorted = sortStudentsList(state.students);
-    sel.innerHTML = sorted.map(s => `<option value="${s}" ${s === currentStudentName ? 'selected' : ''}>${s}</option>`).join('');
+    sel.innerHTML = sorted.map(s => `<option value="${escHtml(s)}" ${s === currentStudentName ? 'selected' : ''}>${escHtml(s)}</option>`).join('');
+    updateStudentPickPassUI();
     document.getElementById('studentPickModal').classList.add('open');
+    setTimeout(() => document.getElementById('studentPassInp').focus(), 50);
 };
+document.getElementById('studentPickSelect').onchange = updateStudentPickPassUI;
 
 document.getElementById('roleGroupBtn').onclick = function() {
     admin = false;
@@ -457,16 +665,37 @@ document.getElementById('switchRoleArea').onclick = function() {
 document.getElementById('cancelStudentBtn').onclick = function() {
     document.getElementById('studentPickModal').classList.remove('open');
 };
-document.getElementById('confirmStudentBtn').onclick = function() {
+
+function submitStudentLogin() {
     const val = document.getElementById('studentPickSelect').value;
+    const pass = document.getElementById('studentPassInp').value.trim();
     if (!val) return;
+    if (!pass || pass.length < 3) {
+        return alert('Введите пароль (минимум 3 символа)');
+    }
+    if (!state.passwords) state.passwords = {};
+    const savedPass = state.passwords[val];
+    if (savedPass) {
+        if (pass !== savedPass) {
+            return alert('Неверный пароль!');
+        }
+    } else {
+        state.passwords[val] = pass;
+        saveCloud();
+    }
+
     admin = false;
     document.body.classList.remove('admin');
     currentStudentName = val;
     localStorage.setItem('starosta_my_name', val);
     document.getElementById('studentPickModal').classList.remove('open');
-    enterApp('student', 'schedule');
-};
+    document.getElementById('studentPassInp').value = '';
+    enterApp('student', 'home');
+}
+document.getElementById('confirmStudentBtn').onclick = submitStudentLogin;
+document.getElementById('studentPassInp').addEventListener('keydown', e => {
+    if (e.key === 'Enter') submitStudentLogin();
+});
 
 async function loadCloud() {
     try {
@@ -479,8 +708,10 @@ async function loadCloud() {
                 const cloudData = rows[0].data;
                 state.att = cloudData.att || {};
                 state.sched = cloudData.sched || {};
+                state.notices = cloudData.notices || {};
+                state.passwords = cloudData.passwords || {};
                 if (!cloudData.students || cloudData.students.length <= 6) {
-                    renameStudentInAtt('Внучков Роман', 'Внучков Роман Алексеевич');
+                    renameStudentData('Внучков Роман', 'Внучков Роман Алексеевич');
                     state.students = sortStudentsList(FULL_GROUP_LIST);
                     saveCloud();
                 } else {
@@ -488,6 +719,9 @@ async function loadCloud() {
                 }
                 localStorage.setItem('starosta_v3', JSON.stringify(state));
                 document.getElementById('syncDot').classList.add('ok');
+                if (document.getElementById('studentPickModal').classList.contains('open')) {
+                    updateStudentPickPassUI();
+                }
                 render();
             }
         }
@@ -533,7 +767,7 @@ document.getElementById('authBtn').onclick = () => {
     }
 };
 document.getElementById('loginCancel').onclick = () => document.getElementById('modal').classList.remove('open');
-document.getElementById('loginOk').onclick = () => {
+function submitAdminLogin() {
     if (document.getElementById('passInp').value === ADMIN_PASS) {
         admin = true;
         currentStudentName = '';
@@ -545,7 +779,11 @@ document.getElementById('loginOk').onclick = () => {
     } else {
         alert('Неверный пароль');
     }
-};
+}
+document.getElementById('loginOk').onclick = submitAdminLogin;
+document.getElementById('passInp').addEventListener('keydown', e => {
+    if (e.key === 'Enter') submitAdminLogin();
+});
 
 document.getElementById('prevWeekBtn').onclick = () => {
     weekMonday.setDate(weekMonday.getDate() - 7);
@@ -582,13 +820,143 @@ document.getElementById('saveEditStudBtn').onclick = () => {
     const newName = document.getElementById('editStudInp').value.trim();
     if (!newName) return;
     const oldName = state.students[editingStudIndex];
-    renameStudentInAtt(oldName, newName);
+    renameStudentData(oldName, newName);
     state.students[editingStudIndex] = newName;
     state.students = sortStudentsList(state.students);
     document.getElementById('editStudModal').classList.remove('open');
     editingStudIndex = null;
     saveCloud();
     render();
+};
+
+/* Смена личного пароля студента */
+document.getElementById('openChangePassBtn').onclick = () => {
+    document.getElementById('oldPassInp').value = '';
+    document.getElementById('newPassInp').value = '';
+    document.getElementById('newPass2Inp').value = '';
+    document.getElementById('changePassModal').classList.add('open');
+    setTimeout(() => document.getElementById('oldPassInp').focus(), 50);
+};
+document.getElementById('cancelChangePassBtn').onclick = () => {
+    document.getElementById('changePassModal').classList.remove('open');
+};
+document.getElementById('saveChangePassBtn').onclick = () => {
+    if (!currentStudentName) return;
+    const oldP = document.getElementById('oldPassInp').value.trim();
+    const newP = document.getElementById('newPassInp').value.trim();
+    const newP2 = document.getElementById('newPass2Inp').value.trim();
+    const curSaved = (state.passwords || {})[currentStudentName] || '';
+    if (curSaved && oldP !== curSaved) {
+        return alert('Текущий пароль указан неверно');
+    }
+    if (!newP || newP.length < 3) {
+        return alert('Новый пароль должен быть не короче 3 символов');
+    }
+    if (newP !== newP2) {
+        return alert('Новые пароли не совпадают');
+    }
+    if (!state.passwords) state.passwords = {};
+    state.passwords[currentStudentName] = newP;
+    saveCloud();
+    document.getElementById('changePassModal').classList.remove('open');
+    alert('Личный пароль успешно изменён!');
+};
+
+/* Уведомление старосте (Меня не будет / Опоздаю) */
+let noticeKind = 'absent';
+let noticeExcuse = 'uv';
+
+function updateNoticeModalBtns() {
+    const absBtn = document.getElementById('noticeKindAbsentBtn');
+    const lateBtn = document.getElementById('noticeKindLateBtn');
+    const excBox = document.getElementById('noticeExcuseBox');
+    const uvBtn = document.getElementById('noticeUvBtn');
+    const neuvBtn = document.getElementById('noticeNeuvBtn');
+
+    if (noticeKind === 'absent') {
+        absBtn.style.background = '#ef4444'; absBtn.style.color = '#fff';
+        lateBtn.style.background = '#1e2233'; lateBtn.style.color = '#eef0f6';
+        excBox.style.display = 'flex';
+    } else {
+        lateBtn.style.background = '#f59e0b'; lateBtn.style.color = '#0a0b10';
+        absBtn.style.background = '#1e2233'; absBtn.style.color = '#eef0f6';
+        excBox.style.display = 'none';
+    }
+
+    if (noticeExcuse === 'uv') {
+        uvBtn.style.background = '#10b981'; uvBtn.style.color = '#0a0b10';
+        neuvBtn.style.background = '#1e2233'; neuvBtn.style.color = '#eef0f6';
+    } else {
+        neuvBtn.style.background = '#ef4444'; neuvBtn.style.color = '#fff';
+        uvBtn.style.background = '#1e2233'; uvBtn.style.color = '#eef0f6';
+    }
+}
+
+document.getElementById('openNoticeBtn').onclick = () => {
+    noticeKind = 'absent';
+    noticeExcuse = 'uv';
+    document.getElementById('noticeDateInp').value = dateInp.value || toISO(new Date());
+    document.getElementById('noticeReasonInp').value = '';
+    document.querySelectorAll('#noticePairChecks .pair-chk').forEach((el, idx) => {
+        el.classList.toggle('sel', idx === 0);
+    });
+    updateNoticeModalBtns();
+    document.getElementById('noticeModal').classList.add('open');
+};
+
+document.getElementById('noticeKindAbsentBtn').onclick = () => { noticeKind = 'absent'; updateNoticeModalBtns(); };
+document.getElementById('noticeKindLateBtn').onclick = () => { noticeKind = 'late'; updateNoticeModalBtns(); };
+document.getElementById('noticeUvBtn').onclick = () => { noticeExcuse = 'uv'; updateNoticeModalBtns(); };
+document.getElementById('noticeNeuvBtn').onclick = () => { noticeExcuse = 'neuv'; updateNoticeModalBtns(); };
+
+document.querySelectorAll('#noticePairChecks .pair-chk').forEach(el => {
+    el.onclick = () => el.classList.toggle('sel');
+});
+document.getElementById('noticeAllDayBtn').onclick = () => {
+    const items = Array.from(document.querySelectorAll('#noticePairChecks .pair-chk'));
+    const allSel = items.every(i => i.classList.contains('sel'));
+    items.forEach(i => i.classList.toggle('sel', !allSel));
+};
+document.querySelectorAll('#noticeChips .chip').forEach(ch => {
+    ch.onclick = () => {
+        const txt = ch.textContent;
+        document.getElementById('noticeReasonInp').value = txt;
+        if (txt.includes('Опоздаю')) {
+            noticeKind = 'late';
+        } else {
+            noticeKind = 'absent';
+            if (txt.includes('справка') || txt.includes('врачу') || txt.includes('заявлению')) {
+                noticeExcuse = 'uv';
+            }
+        }
+        updateNoticeModalBtns();
+    };
+});
+document.getElementById('cancelNoticeBtn').onclick = () => {
+    document.getElementById('noticeModal').classList.remove('open');
+};
+document.getElementById('saveNoticeBtn').onclick = () => {
+    if (!currentStudentName) return;
+    const dVal = document.getElementById('noticeDateInp').value;
+    if (!dVal) return alert('Выберите дату');
+    const selectedPairs = Array.from(document.querySelectorAll('#noticePairChecks .pair-chk.sel')).map(el => el.dataset.p);
+    if (!selectedPairs.length) return alert('Выберите хотя бы одну пару');
+    const reason = document.getElementById('noticeReasonInp').value.trim();
+    if (!state.notices) state.notices = {};
+    selectedPairs.forEach(p => {
+        const k = `${dVal}_${p}`;
+        if (!state.notices[k]) state.notices[k] = {};
+        state.notices[k][currentStudentName] = {
+            kind: noticeKind,
+            excuse: noticeKind === 'absent' ? noticeExcuse : 'late',
+            reason: reason,
+            ts: Date.now()
+        };
+    });
+    document.getElementById('noticeModal').classList.remove('open');
+    saveCloud();
+    render();
+    alert('Уведомление отправлено старосте!');
 };
 
 document.getElementById('saveSchedBtn').onclick = () => {
@@ -676,9 +1044,22 @@ dateInp.onchange = () => {
     render();
 };
 pairInp.onchange = render;
-monthInp.onchange = renderVedomost;
+monthInp.onchange = () => {
+    renderStudentCabinet();
+    renderVedomost();
+};
 
-function formatDayLessons(text, dayIndex) {
+function parseDaySchedMap(text) {
+    const map = {};
+    if (!text) return map;
+    text.split('\n').map(l => l.trim()).filter(Boolean).forEach(line => {
+        const m = line.match(/^(\d+)\s*пара:\s*(.+)$/i);
+        if (m) map[parseInt(m[1], 10)] = m[2];
+    });
+    return map;
+}
+
+function formatDayLessons(text, dayIndex, activePairNum) {
     const isMonday = (dayIndex === 0);
     const bells = isMonday ? BELLS_MON : BELLS_OTHER;
     const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
@@ -693,20 +1074,249 @@ function formatDayLessons(text, dayIndex) {
         const m = line.match(/^(\d+)\s*пара:\s*(.+)$/i);
         if (m) {
             const pNum = parseInt(m[1], 10);
-            const content = m[2];
+            const content = escHtml(m[2]);
             const bell = bells[pNum];
+            const isNow = activePairNum && pNum === activePairNum;
             const timeHtml = bell ? `<span class="time-badge">${bell.time}</span>` : '';
             const innerHtml = (bell && bell.inner) ? `<div><span class="sub-bells">⏱ ${bell.inner}</span></div>` : '';
-            out += `<div class="lesson">${timeHtml}<b>${pNum} пара:</b> ${content}${innerHtml}</div>`;
+            out += `<div class="lesson${isNow ? ' now' : ''}">${timeHtml}<b>${pNum} пара:</b> ${content}${isNow ? ' <span class="today-tag">Сейчас</span>' : ''}${innerHtml}</div>`;
             if (bell && bell.brk && idx < lines.length - 1) {
                 out += `<div class="break-line">☕ ${bell.brk}</div>`;
             }
         } else {
-            out += `<div class="lesson">${line}</div>`;
+            out += `<div class="lesson">${escHtml(line)}</div>`;
         }
     });
 
     return out;
+}
+
+/* Живой таймер звонков и «Мои пары сегодня» */
+function fmtCountdown(sec) {
+    if (sec < 0) sec = 0;
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    if (h > 0) {
+        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function getLiveBellState() {
+    const d = new Date();
+    const dow = d.getDay(); // 0=вс, 1=пн, ..., 6=сб
+    const iso = toISO(d);
+    const text = state.sched[iso] || '';
+    const schedMap = parseDaySchedMap(text);
+    const pairNums = Object.keys(schedMap).map(Number).sort((a, b) => a - b);
+
+    if (dow === 0) {
+        return { mode: 'off', badge: 'Выходной', clock: '—:—', line: 'Сегодня воскресенье — пар нет', activePair: null, dow, text };
+    }
+
+    const slots = (dow === 1) ? SLOTS_MON : SLOTS_OTHER;
+    const curSec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+
+    let firstStart = slots[0].start;
+    let lastEnd = slots[slots.length - 1].end;
+    if (pairNums.length) {
+        const maxP = pairNums[pairNums.length - 1];
+        const minP = pairNums[0];
+        if (dow !== 1) {
+            const firstSlot = slots.find(sl => sl.pair === minP);
+            if (firstSlot) firstStart = firstSlot.start;
+        }
+        const lastSlot = [...slots].reverse().find(sl => sl.pair === maxP);
+        if (lastSlot) lastEnd = lastSlot.end;
+    }
+
+    if (curSec < firstStart) {
+        const firstSubj = pairNums.length ? schedMap[pairNums[0]] : '';
+        return {
+            mode: 'wait',
+            badge: 'До начала пар',
+            clock: fmtCountdown(firstStart - curSec),
+            line: (dow === 1 ? 'В 8:00 — Гимн России и «Разговоры о важном»' : (firstSubj ? `Первая пара (${pairNums[0]}): ${firstSubj}` : 'Скоро начало занятий')),
+            activePair: null,
+            dow,
+            text
+        };
+    }
+
+    if (curSec >= lastEnd) {
+        return {
+            mode: 'off',
+            badge: 'Пары закончились',
+            clock: '00:00',
+            line: 'На сегодня занятия завершены 🎉',
+            activePair: null,
+            dow,
+            text
+        };
+    }
+
+    const slot = slots.find(sl => curSec >= sl.start && curSec < sl.end);
+    if (!slot) {
+        return { mode: 'off', badge: 'Перерыв', clock: '--:--', line: '', activePair: null, dow, text };
+    }
+
+    const left = slot.end - curSec;
+    if (slot.kind === 'pair') {
+        const subj = schedMap[slot.pair];
+        return {
+            mode: 'live',
+            badge: `Идёт ${slot.title}`,
+            clock: fmtCountdown(left),
+            line: subj ? `До звонка • ${subj}` : (pairNums.length ? 'Окно (по расписанию пары нет)' : 'До звонка с пары'),
+            activePair: slot.pair,
+            dow,
+            text
+        };
+    } else if (slot.kind === 'special') {
+        return {
+            mode: 'live',
+            badge: 'Мероприятие',
+            clock: fmtCountdown(left),
+            line: slot.title,
+            activePair: null,
+            dow,
+            text
+        };
+    } else {
+        const nextSubj = slot.nextPair ? schedMap[slot.nextPair] : '';
+        return {
+            mode: 'brk',
+            badge: slot.title,
+            clock: fmtCountdown(left),
+            line: nextSubj ? `Далее ${slot.nextPair} пара: ${nextSubj}` : 'Отдыхайте, скоро звонок на пару',
+            activePair: null,
+            dow,
+            text
+        };
+    }
+}
+
+function updateLiveTimer() {
+    if (!currentStudentName || admin) return;
+    const info = getLiveBellState();
+    const badgeEl = document.getElementById('timerStatusBadge');
+    const clockEl = document.getElementById('timerCountdown');
+    const lineEl = document.getElementById('timerSubjLine');
+
+    badgeEl.textContent = info.badge;
+    badgeEl.className = 'timer-badge' + (info.mode === 'live' ? ' live' : (info.mode === 'brk' ? ' brk' : ''));
+    clockEl.textContent = info.clock;
+    lineEl.textContent = info.line;
+
+    const drawer = document.getElementById('todayLessonsDrawer');
+    if (drawer.style.display !== 'none') {
+        if (info.dow === 0) {
+            drawer.innerHTML = '<div class="sub">Сегодня выходной</div>';
+        } else if (info.text) {
+            drawer.innerHTML = formatDayLessons(info.text, info.dow - 1, info.activePair);
+        } else {
+            drawer.innerHTML = '<div class="sub">Расписание на сегодня ещё не загружено</div>';
+        }
+    }
+}
+
+document.getElementById('toggleTodayPairsBtn').onclick = () => {
+    const drawer = document.getElementById('todayLessonsDrawer');
+    const btn = document.getElementById('toggleTodayPairsBtn');
+    const opened = drawer.style.display !== 'none';
+    drawer.style.display = opened ? 'none' : 'block';
+    btn.textContent = opened ? '📅 Мои пары сегодня ▾' : '📅 Скрыть пары на сегодня ▴';
+    updateLiveTimer();
+};
+
+setInterval(updateLiveTimer, 1000);
+
+function renderStudentCabinet() {
+    const cab = document.getElementById('studentCabinet');
+    if (!currentStudentName || admin) {
+        cab.style.display = 'none';
+        return;
+    }
+    cab.style.display = 'block';
+    document.getElementById('cabStudentName').textContent = currentStudentName;
+
+    const ym = monthInp.value || toISO(new Date()).slice(0, 7);
+    const [year, month] = ym.split('-').map(Number);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    document.getElementById('cabMonthLabel').textContent = new Date(year, month - 1, 1).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+
+    let uv = 0, neuv = 0, lateCount = 0;
+    for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${ym}-${String(d).padStart(2, '0')}`;
+        for (let p = 1; p <= 6; p++) {
+            const rec = (state.att[`${iso}_${p}`] || {})[currentStudentName];
+            if (rec) {
+                if (rec === 'a' || rec.status === 'a') {
+                    if (rec.type === 'uv') uv += 2;
+                    else neuv += 2;
+                } else if (rec === 'l' || rec.status === 'l') {
+                    lateCount += 1;
+                }
+            }
+        }
+    }
+    const total = uv + neuv;
+    document.getElementById('myTotalHours').textContent = total + ' ч';
+    document.getElementById('myTotalPairs').textContent = total / 2;
+    document.getElementById('myUvHours').textContent = uv + ' ч';
+    document.getElementById('myNeuvHours').textContent = neuv + ' ч';
+    document.getElementById('myLateInfo').textContent = lateCount > 0 ? `Опозданий в этом месяце: ${lateCount}` : '';
+
+    // Показываем отправленные уведомления студента (сегодня и будущие)
+    const todayIso = toISO(new Date());
+    const myNoticesEl = document.getElementById('myNoticesList');
+    const grouped = {};
+    Object.keys(state.notices || {}).sort().forEach(k => {
+        const [nDate, nPair] = k.split('_');
+        if (nDate < todayIso) return;
+        const nObj = state.notices[k][currentStudentName];
+        if (!nObj) return;
+        if (!grouped[nDate]) grouped[nDate] = [];
+        grouped[nDate].push({ pair: nPair, key: k, data: nObj });
+    });
+
+    const dates = Object.keys(grouped);
+    if (!dates.length) {
+        myNoticesEl.innerHTML = '';
+    } else {
+        myNoticesEl.innerHTML = '<div class="sub" style="margin-top:8px;">Ваши активные предупреждения:</div>' +
+            dates.map(d => {
+                const items = grouped[d];
+                const pairsStr = items.map(x => x.pair).sort().join(', ');
+                const first = items[0].data;
+                const label = first.kind === 'late'
+                    ? '⏰ Опоздаю'
+                    : ('🚫 Не буду (' + (first.excuse === 'uv' ? '⭕ уваж.' : '❌ без справки') + ')');
+                const reasonTxt = first.reason ? ` — ${escHtml(first.reason)}` : '';
+                return `<div class="my-notice-item">
+                    <div><b>${d}</b> (пары: ${pairsStr})<br><span class="sub">${label}${reasonTxt}</span></div>
+                    <button type="button" class="btn btn-sec btn-sm cancel-my-notice" data-date="${d}">✕ Отменить</button>
+                </div>`;
+            }).join('');
+
+        myNoticesEl.querySelectorAll('.cancel-my-notice').forEach(btn => {
+            btn.onclick = () => {
+                const dt = btn.dataset.date;
+                for (let p = 1; p <= 6; p++) {
+                    const k = `${dt}_${p}`;
+                    if (state.notices[k] && state.notices[k][currentStudentName]) {
+                        delete state.notices[k][currentStudentName];
+                        if (!Object.keys(state.notices[k]).length) delete state.notices[k];
+                    }
+                }
+                saveCloud();
+                render();
+            };
+        });
+    }
+
+    updateLiveTimer();
 }
 
 function renderScheduleWeek() {
@@ -738,7 +1348,7 @@ function renderScheduleWeek() {
         </div>`;
 
         if (text) {
-            html += formatDayLessons(text, i);
+            html += formatDayLessons(text, i, null);
         } else {
             html += `<div class="sub" style="margin-top:4px;">Пар нет или расписание ещё не загружено</div>`;
         }
@@ -796,7 +1406,7 @@ function renderVedomost() {
             }
         }
         const rowCls = (currentStudentName && st === currentStudentName) ? ' class="me-row"' : '';
-        html += `<tr${rowCls}><td>${idx + 1}</td><td class="fio">${st}</td>${cells}<td><b>${total || ''}</b></td><td>${uvTotal || ''}</td><td>${neuvTotal || ''}</td></tr>`;
+        html += `<tr${rowCls}><td>${idx + 1}</td><td class="fio">${escHtml(st)}</td>${cells}<td><b>${total || ''}</b></td><td>${uvTotal || ''}</td><td>${neuvTotal || ''}</td></tr>`;
     });
 
     html += '</tbody></table>';
@@ -838,9 +1448,21 @@ function render() {
     state.students = sortStudentsList(state.students);
     document.getElementById('studCount').textContent = state.students.length;
     updateHeaderRole();
+    renderStudentCabinet();
 
     const k = dateInp.value + '_' + pairInp.value;
     const cur = state.att[k] || {};
+    const curNotices = (state.notices || {})[k] || {};
+    const noticeCount = Object.keys(curNotices).length;
+
+    const banner = document.getElementById('noticesSummaryBanner');
+    if (admin && noticeCount > 0) {
+        banner.style.display = 'block';
+        banner.textContent = `📩 Предупреждений от студентов на эту пару: ${noticeCount}`;
+    } else {
+        banner.style.display = 'none';
+    }
+
     const attList = document.getElementById('attList');
     attList.innerHTML = '';
 
@@ -848,15 +1470,29 @@ function render() {
         const rec = cur[s];
         const status = typeof rec === 'string' ? rec : (rec ? rec.status : '');
         const isMe = currentStudentName && s === currentStudentName;
+        const notice = curNotices[s];
+
         const row = document.createElement('div');
         row.className = 'row' + (isMe ? ' me' : '');
 
-        let infoHtml = `<div><div><span class="sub" style="margin-right:6px;">${idx + 1}.</span>${s}${isMe ? ' <span class="today-tag">Вы</span>' : ''}</div>`;
+        let infoHtml = `<div><div><span class="sub" style="margin-right:6px;">${idx + 1}.</span>${escHtml(s)}${isMe ? ' <span class="today-tag">Вы</span>' : ''}</div>`;
         if (status === 'a' && typeof rec === 'object') {
             const cls = rec.type === 'uv' ? 'reason-uv' : 'reason-neuv';
-            const lbl = (rec.type === 'uv' ? '⭕ Уваж.' : '❌ Неуваж.') + (rec.comment ? ': ' + rec.comment : '');
-            infoHtml += `<span class="reason-tag ${cls}" data-st="${s}">${lbl}</span>`;
+            const lbl = (rec.type === 'uv' ? '⭕ Уваж.' : '❌ Неуваж.') + (rec.comment ? ': ' + escHtml(rec.comment) : '');
+            infoHtml += `<div><span class="reason-tag ${cls}" data-st="${escHtml(s)}">${lbl}</span></div>`;
         }
+
+        if (notice && (admin || isMe)) {
+            const nLabel = notice.kind === 'late'
+                ? '⏰ Опоздает'
+                : ('🚫 Не будет (' + (notice.excuse === 'uv' ? '⭕ уваж.' : '❌ неуваж.') + ')');
+            const nReason = notice.reason ? `: ${escHtml(notice.reason)}` : '';
+            infoHtml += `<div class="notice-pill">
+                <span>📩 ${nLabel}${nReason}</span>
+                ${admin ? `<button type="button" class="accept-notice-btn" data-st="${escHtml(s)}">✓ Принять</button>` : ''}
+            </div>`;
+        }
+
         infoHtml += `</div>`;
         row.innerHTML = infoHtml;
 
@@ -891,29 +1527,69 @@ function render() {
         };
     });
 
+    document.querySelectorAll('.accept-notice-btn').forEach(btn => {
+        btn.onclick = () => {
+            if (!admin) return;
+            const stName = btn.dataset.st;
+            const n = curNotices[stName];
+            if (!n) return;
+            if (!state.att[k]) state.att[k] = {};
+            if (n.kind === 'late') {
+                state.att[k][stName] = { status: 'l' };
+            } else {
+                state.att[k][stName] = {
+                    status: 'a',
+                    type: n.excuse === 'uv' ? 'uv' : 'neuv',
+                    comment: n.reason || ''
+                };
+            }
+            saveCloud();
+            render();
+        };
+    });
+
     renderScheduleWeek();
 
     const gOut = document.getElementById('groupOut');
     gOut.innerHTML = '';
     state.students.forEach((s, i) => {
         const isMe = currentStudentName && s === currentStudentName;
+        const hasPass = !!(state.passwords && state.passwords[s]);
         const r = document.createElement('div');
         r.className = 'row' + (isMe ? ' me' : '');
-        r.innerHTML = `<span>${i + 1}. ${s}${isMe ? ' <span class="today-tag">Вы</span>' : ''}</span>`;
+        r.innerHTML = `<span>${i + 1}. ${escHtml(s)}${isMe ? ' <span class="today-tag">Вы</span>' : ''}</span>`;
         if (admin) {
             const btns = document.createElement('div');
             btns.className = 'st-btns';
 
+            if (hasPass) {
+                const rst = document.createElement('button');
+                rst.type = 'button';
+                rst.className = 'st-btn';
+                rst.textContent = '🔑 Сброс';
+                rst.title = 'Сбросить личный пароль студента';
+                rst.onclick = () => {
+                    if (confirm(`Сбросить личный пароль студента ${s}? При следующем входе он сможет задать новый.`)) {
+                        delete state.passwords[s];
+                        saveCloud();
+                        render();
+                    }
+                };
+                btns.appendChild(rst);
+            }
+
             const edit = document.createElement('button');
             edit.type = 'button';
             edit.className = 'st-btn edit';
-            edit.textContent = '✏️ Изменить';
+            edit.textContent = '✏️';
+            edit.title = 'Изменить ФИО';
             edit.onclick = () => openEditStudModal(i);
 
             const del = document.createElement('button');
             del.type = 'button';
             del.className = 'st-btn a sel';
-            del.textContent = 'Удалить';
+            del.textContent = '✕';
+            del.title = 'Удалить из списка';
             del.onclick = () => {
                 if (confirm('Удалить студента из списка?')) {
                     state.students.splice(i, 1);
