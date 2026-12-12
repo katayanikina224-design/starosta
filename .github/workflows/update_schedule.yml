@@ -1,0 +1,20 @@
+name: Автообновление расписания ААСК
+
+on:
+  schedule:
+    # Запуск каждые 2 часа с 04:00 до 18:00 UTC (с 08:00 до 22:00 по Барнаулу)
+    - cron: "0 4,6,8,10,12,14,16,18 * * *"
+  workflow_dispatch: # Кнопка для ручного запуска проверки
+
+jobs:
+  parse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Установка библиотек
+        run: pip install requests beautifulsoup4 pandas openpyxl xlrd
+      - name: Парсинг и отправка в Supabase
+        run: python parser.py
