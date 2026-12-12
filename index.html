@@ -77,17 +77,19 @@ table.ved td.fio { text-align: left; position: sticky; left: 0; background: #141
             <div class="av">А</div>
             <div>
                 <div style="font-weight:700;font-size:16px;" id="greetTitle">Привет, Аникина</div>
-                <div class="sub"><span class="sync-dot" id="syncDot"></span><span id="todayLabel">ИСиП-41</span></div>
+                <div class="sub"><span class="sync-dot" id="syncDot"></span><span id="todayLabel">ИСиП-41 • 3 курс</span></div>
             </div>
         </div>
         <button class="badge-btn" id="authBtn">🔒 Староста</button>
     </div>
 
-    <!-- Вкладка 1: Главная / Посещаемость -->
+    <!-- Вкладка 1: Журнал посещаемости -->
     <div id="tab-home" class="tab active">
         <div class="card">
-            <div style="font-weight:700;margin-bottom:4px;">Журнал посещаемости</div>
-            <div class="sub">Выберите дату и номер пары (1 пара = 2 часа)</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <span style="font-weight:700;">Отметка посещаемости</span>
+                <span class="sub">1 пара = 2 часа</span>
+            </div>
             <div style="display:flex;gap:8px;margin-top:4px;">
                 <input type="date" id="dateInp">
                 <select id="pairInp">
@@ -132,11 +134,14 @@ table.ved td.fio { text-align: left; position: sticky; left: 0; background: #141
     <div id="tab-group" class="tab">
         <div class="card admin-only">
             <b>Добавить студента</b>
-            <input type="text" id="studInp" placeholder="Фамилия Имя">
+            <input type="text" id="studInp" placeholder="Фамилия Имя Отчество">
             <button class="btn" id="addStudBtn">Добавить в список</button>
         </div>
         <div class="card">
-            <b>Список группы ИСиП-41</b>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <b>Список группы ИСиП-41</b>
+                <span class="sub">по алфавиту</span>
+            </div>
             <div id="groupOut" style="margin-top:8px;"></div>
         </div>
     </div>
@@ -157,7 +162,7 @@ table.ved td.fio { text-align: left; position: sticky; left: 0; background: #141
             <div class="print-header">
                 <div style="text-align:right;font-size:10px;">Форма № 6-у</div>
                 <div style="text-align:center;font-weight:700;font-size:13px;margin:4px 0;">ВЕДОМОСТЬ учёта часов, пропущенных студентами</div>
-                <div>Специальность: <b>09.02.07 ИСиП</b> &nbsp;|&nbsp; Группа: <b>ИСиП-41</b> &nbsp;|&nbsp; Месяц: <b id="printMonthName"></b></div>
+                <div>Специальность: <b>09.02.07 ИСиП</b> &nbsp;|&nbsp; Курс: <b>3</b> &nbsp;|&nbsp; Группа: <b>ИСиП-41</b> &nbsp;|&nbsp; Месяц: <b id="printMonthName"></b></div>
             </div>
 
             <div class="table-wrap" id="vedomostWrap"></div>
@@ -213,14 +218,21 @@ const SB_KEY = 'sb_publishable_' + 'HGCU0-0qF_SOvJ8q27S5MA_jWvC-bT2';
 
 let admin = false;
 let state = {
-    students: ['Аникина', 'Иванов Иван', 'Петрова Анна'],
+    students: ['Аникина Екатерина Романовна'],
     att: {},
     sched: {}
 };
 
+function sortStudentsList(list) {
+    return list.slice().sort((a, b) => a.trim().localeCompare(b.trim(), 'ru', { sensitivity: 'base' }));
+}
+
 try {
     const cached = JSON.parse(localStorage.getItem('starosta_v3'));
-    if (cached && cached.students) state = cached;
+    if (cached && cached.students) {
+        state = cached;
+        state.students = sortStudentsList(state.students);
+    }
 } catch (e) {}
 
 const dateInp = document.getElementById('dateInp');
@@ -237,9 +249,8 @@ function toISO(d) {
 const now = new Date();
 dateInp.value = toISO(now);
 monthInp.value = toISO(now).slice(0, 7);
-document.getElementById('todayLabel').textContent = 'ИСиП-41 • ' + now.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
+document.getElementById('todayLabel').textContent = 'ИСиП-41 • 3 курс • ' + now.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
 
-// Неделя (понедельник выбранной даты)
 let weekMonday = getMonday(now);
 
 function getMonday(d) {
@@ -250,7 +261,6 @@ function getMonday(d) {
     return dt;
 }
 
-// Облачная синхронизация Supabase
 async function loadCloud() {
     try {
         const res = await fetch(`${SB_URL}/rest/v1/app_data?id=eq.main&select=data`, {
@@ -259,7 +269,8 @@ async function loadCloud() {
         if (res.ok) {
             const rows = await res.json();
             if (rows && rows.length && rows[0].data) {
-                state = Object.assign({ students: ['Аникина'], att: {}, sched: {} }, rows[0].data);
+                state = Object.assign({ students: ['Аникина Екатерина Романовна'], att: {}, sched: {} }, rows[0].data);
+                state.students = sortStudentsList(state.students);
                 localStorage.setItem('starosta_v3', JSON.stringify(state));
                 document.getElementById('syncDot').classList.add('ok');
                 render();
@@ -269,6 +280,7 @@ async function loadCloud() {
 }
 
 async function saveCloud() {
+    state.students = sortStudentsList(state.students);
     localStorage.setItem('starosta_v3', JSON.stringify(state));
     document.getElementById('syncDot').classList.remove('ok');
     try {
@@ -285,7 +297,6 @@ async function saveCloud() {
     } catch (e) {}
 }
 
-// Навигация
 function goTab(name) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.t === name));
@@ -294,7 +305,6 @@ function goTab(name) {
 }
 document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => goTab(b.dataset.t));
 
-// Вход старосты
 document.getElementById('authBtn').onclick = () => {
     if (admin) {
         admin = false;
@@ -322,7 +332,6 @@ document.getElementById('loginOk').onclick = () => {
     }
 };
 
-// Переключение недель
 document.getElementById('prevWeekBtn').onclick = () => {
     weekMonday.setDate(weekMonday.getDate() - 7);
     renderScheduleWeek();
@@ -332,17 +341,16 @@ document.getElementById('nextWeekBtn').onclick = () => {
     renderScheduleWeek();
 };
 
-// Управление группой
 document.getElementById('addStudBtn').onclick = () => {
     const v = document.getElementById('studInp').value.trim();
     if (!v) return;
     state.students.push(v);
+    state.students = sortStudentsList(state.students);
     document.getElementById('studInp').value = '';
     saveCloud();
     render();
 };
 
-// Сохранение расписания на выбранную дату
 document.getElementById('saveSchedBtn').onclick = () => {
     state.sched[dateInp.value] = document.getElementById('schedInp').value.trim();
     saveCloud();
@@ -350,7 +358,6 @@ document.getElementById('saveSchedBtn').onclick = () => {
     alert('Расписание на ' + dateInp.value + ' сохранено!');
 };
 
-// Распознавание со скриншота (подгружается только при нажатии)
 document.getElementById('ocrBtn').onclick = () => document.getElementById('ocrFile').click();
 document.getElementById('ocrFile').onchange = (e) => {
     const file = e.target.files[0];
@@ -373,7 +380,6 @@ document.getElementById('ocrFile').onchange = (e) => {
     }
 };
 
-// Модалка причины пропуска
 let pendingStudent = null;
 let selectedType = 'neuv';
 
@@ -432,7 +438,6 @@ dateInp.onchange = () => {
 pairInp.onchange = render;
 monthInp.onchange = renderVedomost;
 
-// Отрисовка расписания на всю неделю (Пн-Сб)
 function renderScheduleWeek() {
     const list = document.getElementById('weekScheduleList');
     const dayNames = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
@@ -483,7 +488,6 @@ function renderScheduleWeek() {
     document.getElementById('schedInp').value = state.sched[dateInp.value] || '';
 }
 
-// Отрисовка ведомости (Форма № 6-у)
 function renderVedomost() {
     const wrap = document.getElementById('vedomostWrap');
     const ym = monthInp.value;
@@ -492,11 +496,12 @@ function renderVedomost() {
     const daysInMonth = new Date(year, month, 0).getDate();
     document.getElementById('printMonthName').textContent = new Date(year, month - 1, 1).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
 
+    const sorted = sortStudentsList(state.students);
     let html = '<table class="ved"><thead><tr><th>№</th><th class="fio">Фамилия И.О.</th>';
     for (let d = 1; d <= daysInMonth; d++) html += `<th>${d}</th>`;
     html += '<th>Итого</th><th>уваж.</th><th>не уваж.</th></tr></thead><tbody>';
 
-    state.students.forEach((st, idx) => {
+    sorted.forEach((st, idx) => {
         let total = 0, uvTotal = 0, neuvTotal = 0;
         let cells = '';
         for (let d = 1; d <= daysInMonth; d++) {
@@ -530,8 +535,9 @@ document.getElementById('csvBtn').onclick = () => {
     const ym = monthInp.value;
     const [year, month] = ym.split('-').map(Number);
     const daysInMonth = new Date(year, month, 0).getDate();
+    const sorted = sortStudentsList(state.students);
     let lines = ['№;ФИО;' + Array.from({ length: daysInMonth }, (_, i) => i + 1).join(';') + ';Итого;Уваж;Неуваж'];
-    state.students.forEach((st, idx) => {
+    sorted.forEach((st, idx) => {
         let total = 0, uv = 0, neuv = 0, row = [idx + 1, st];
         for (let d = 1; d <= daysInMonth; d++) {
             const iso = `${ym}-${String(d).padStart(2, '0')}`;
@@ -557,18 +563,19 @@ document.getElementById('csvBtn').onclick = () => {
 };
 
 function render() {
+    state.students = sortStudentsList(state.students);
     const k = dateInp.value + '_' + pairInp.value;
     const cur = state.att[k] || {};
     const attList = document.getElementById('attList');
     attList.innerHTML = '';
 
-    state.students.forEach(s => {
+    state.students.forEach((s, idx) => {
         const rec = cur[s];
         const status = typeof rec === 'string' ? rec : (rec ? rec.status : '');
         const row = document.createElement('div');
         row.className = 'row';
 
-        let infoHtml = `<div><div>${s}</div>`;
+        let infoHtml = `<div><div><span class="sub" style="margin-right:6px;">${idx + 1}.</span>${s}</div>`;
         if (status === 'a' && typeof rec === 'object') {
             const cls = rec.type === 'uv' ? 'reason-uv' : 'reason-neuv';
             const lbl = (rec.type === 'uv' ? '⭕ Уваж.' : '❌ Неуваж.') + (rec.comment ? ': ' + rec.comment : '');
