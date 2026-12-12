@@ -23,14 +23,13 @@ def get_latest_days():
             full_url = urljoin(BASE_URL, a["href"])
             if (iso_date, full_url) not in days:
                 days.append((iso_date, full_url))
-    return days[:3]
+    return days[:7]
 
 def find_excel_url(day_url):
     resp = requests.get(day_url, headers=HEADERS, timeout=20)
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
-    
-    # Ищем ссылку "скачать" после "Дневное отделение"
+
     for tag in soup.find_all(string=re.compile(r"Дневное\s+отделение", re.I)):
         parent = tag.parent
         for _ in range(3):
@@ -41,7 +40,6 @@ def find_excel_url(day_url):
                     return urljoin(day_url, a["href"])
             parent = parent.parent
 
-    # Запасной вариант: первая ссылка на Excel на странице
     for a in soup.find_all("a", href=True):
         if re.search(r"\.xlsx?$", a["href"], re.I):
             return urljoin(day_url, a["href"])
@@ -58,33 +56,37 @@ def parse_group_schedule(excel_bytes):
             for c in range(cols):
                 cell_val = str(df.iat[r, c]).strip()
                 if group_pattern.search(cell_val):
+                    # В файле ААСК после шапки группы идёт пустая разделительная строка,
+                    # а затем блоки по 2 строки на каждую пару: строка 1 = предмет, строка 2 = преподаватель и кабинет
                     lessons = []
-                    # Ищем колонку с номерами пар слева
-                    pair_col = 0
-                    for pc in range(c):
-                        col_sample = " ".join(str(df.iat[rr, pc]) for rr in range(r + 1, min(r + 12, rows)))
-                        if re.search(r"\b[1-6]\b", col_sample):
-                            pair_col = pc
-
-                    for rr in range(r + 1, min(r + 18, rows)):
-                        below_header = str(df.iat[rr, c]).strip()
-                        # Останавливаемся, если началась шапка другой группы
-                        if re.match(r"^[А-ЯЁ]{2,}[\s\-]*\d{2,3}", below_header):
+                    pair_num = 1
+                    rr = r + 1
+                    while rr < min(r + 18, rows):
+                        subj = str(df.iat[rr, c]).strip()
+                        # Останавливаемся, если дошли до шапки следующего блока групп
+                        if re.match(r"^[А-ЯЁA-Z]{2,}[\s\-]*\d{2,3}", subj):
                             break
 
-                        pair_num = str(df.iat[rr, pair_col]).strip() if pair_col < c else ""
-                        subj = below_header
-                        room = str(df.iat[rr, c + 1]).strip() if c + 1 < cols else ""
+                        if not subj or subj.lower() in ("nan", "none"):
+                            rr += 1
+                            continue
 
-                        # Игнорируем случайное попадание соседней группы в колонку кабинета
-                        if re.match(r"^[А-ЯЁ]{2,}[\s\-]*\d{2,3}", room):
-                            room = ""
+                        # Проверяем следующую строку — там преподаватель и кабинет (например: "Матвиенко А.А. 411")
+                        teacher_room = ""
+                        if rr + 1 < rows:
+                            next_val = str(df.iat[rr + 1, c]).strip()
+                            if next_val and not re.match(r"^[А-ЯЁA-Z]{2,}[\s\-]*\d{2,3}", next_val):
+                                teacher_room = re.sub(r"\s+", " ", next_val)
+                                rr += 1  # пропускаем строку преподавателя
 
-                        if subj and subj.lower() not in ("nan", "none"):
-                            prefix = f"{pair_num} пара: " if re.match(r"^[1-7](\s*пара)?$", pair_num, re.I) else ""
-                            line = f"{prefix}{subj}" + (f" (каб. {room})" if room else "")
-                            if not lessons or lessons[-1] != line:
-                                lessons.append(line)
+                        subj_clean = re.sub(r"\s+", " ", subj)
+                        if teacher_room:
+                            lessons.append(f"{pair_num} пара: {subj_clean} — {teacher_room}")
+                        else:
+                            lessons.append(f"{pair_num} пара: {subj_clean}")
+                        pair_num += 1
+                        rr += 1
+
                     if lessons:
                         return "\n".join(lessons)
     return None
@@ -114,7 +116,7 @@ def update_supabase(new_schedules):
         if sched.get(date_str) != text:
             sched[date_str] = text
             changed = True
-            print(f"Обновлено расписание на {date_str}")
+            print(f"Обновлено расписание на {date_str}:\n{text}")
 
     if changed:
         current_data["sched"] = sched
