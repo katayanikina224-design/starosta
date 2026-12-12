@@ -51,6 +51,7 @@ body.admin .admin-only { display: block; }
 nav { position: fixed; bottom: 0; left: 0; right: 0; background: #11141d; border-top: 1px solid #222638; display: flex; justify-content: space-around; padding: 8px 0; z-index: 40; }
 .nav-btn { background: none; border: none; color: #7c8499; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; cursor: pointer; }
 .nav-btn.active { color: #7c6cff; font-weight: 600; }
+body.student-mode .nav-btn[data-t="group"] { display: none; }
 
 /* Стартовый экран выбора роли */
 .welcome-screen { position: fixed; inset: 0; background: #0a0b10; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
@@ -100,7 +101,7 @@ table.ved tr.me-row td { background: rgba(88,101,242,0.14); }
             <div class="role-ico">👑</div>
             <div>
                 <div style="font-weight:700;font-size:15px;">Я староста</div>
-                <div class="sub">Вход по паролю: отметка пар, ведомость и редактирование</div>
+                <div class="sub">Вход по паролю: отметка пар, ведомость и управление группой</div>
             </div>
         </button>
 
@@ -181,7 +182,7 @@ table.ved tr.me-row td { background: rgba(88,101,242,0.14); }
         </div>
     </div>
 
-    <!-- Вкладка 3: Группа -->
+    <!-- Вкладка 3: Группа (только для старосты) -->
     <div id="tab-group" class="tab">
         <div class="card admin-only">
             <b>Добавить студента</b>
@@ -397,12 +398,14 @@ function updateHeaderRole() {
     const dateStr = now.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' });
 
     if (admin) {
+        document.body.classList.remove('student-mode');
         greet.textContent = 'Привет, Аникина (Староста)';
         av.textContent = '👑';
         lbl.textContent = 'ИСиП-41 • ' + dateStr + ' • Сменить роль ▾';
         authBtn.textContent = '🔓 Выйти';
         authBtn.classList.add('active');
     } else if (currentStudentName) {
+        document.body.classList.add('student-mode');
         const shortName = currentStudentName.split(' ').slice(0, 2).join(' ');
         greet.textContent = 'Привет, ' + shortName;
         av.textContent = currentStudentName.trim().charAt(0).toUpperCase();
@@ -410,6 +413,7 @@ function updateHeaderRole() {
         authBtn.textContent = '🔒 Староста';
         authBtn.classList.remove('active');
     } else {
+        document.body.classList.add('student-mode');
         greet.textContent = 'Группа ИСиП-41 • 3 курс';
         av.textContent = '👥';
         lbl.textContent = dateStr + ' • Сменить роль ▾';
@@ -426,7 +430,6 @@ function enterApp(role, defaultTab) {
     else render();
 }
 
-// Обработчики трёх кнопок стартового экрана
 document.getElementById('roleStarostaBtn').onclick = function() {
     document.getElementById('modal').classList.add('open');
     setTimeout(() => document.getElementById('passInp').focus(), 50);
@@ -447,12 +450,10 @@ document.getElementById('roleGroupBtn').onclick = function() {
     enterApp('group', 'schedule');
 };
 
-// Переключение роли по клику на шапку
 document.getElementById('switchRoleArea').onclick = function() {
     document.getElementById('welcomeScreen').classList.remove('hidden');
 };
 
-// Подтверждение выбора студента
 document.getElementById('cancelStudentBtn').onclick = function() {
     document.getElementById('studentPickModal').classList.remove('open');
 };
@@ -512,6 +513,7 @@ async function saveCloud() {
 }
 
 function goTab(name) {
+    if (name === 'group' && !admin) name = 'schedule';
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.t === name));
     document.getElementById('tab-' + name).classList.add('active');
@@ -524,7 +526,7 @@ document.getElementById('authBtn').onclick = () => {
         admin = false;
         document.body.classList.remove('admin');
         updateHeaderRole();
-        render();
+        goTab('schedule');
     } else {
         document.getElementById('modal').classList.add('open');
         setTimeout(() => document.getElementById('passInp').focus(), 50);
