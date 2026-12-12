@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Староста • ИСиП-41</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { background: #0a0b10; color: #eef0f6; padding-bottom: 85px; -webkit-tap-highlight-color: transparent; }
+.wrap { max-width: 600px; margin: 0 auto; padding: 14px; }
+.card { background: #141722; border: 1px solid #222638; border-radius: 16px; padding: 15px; margin-bottom: 12px; }
+.head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.user { display: flex; align-items: center; gap: 10px; }
+.av { width: 40px; height: 40px; border-radius: 50%; background: #5865f2; display: grid; place-items: center; font-weight: 700; font-size: 17px; }
+.sub { color: #8e96aa; font-size: 12px; margin-top: 2px; }
+.sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; margin-left: 5px; }
+.sync-dot.ok { background: #10b981; }
+.badge-btn { background: #1e2233; border: 1px solid #2e344d; color: #7c6cff; padding: 7px 11px; border-radius: 10px; cursor: pointer; font-size: 12px; font-weight: 600; }
+.badge-btn.active { background: #10b981; color: #0a0b10; border-color: #10b981; }
+.btn { width: 100%; background: #5865f2; color: #fff; border: none; padding: 11px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+.btn-sec { background: #1e2233; color: #eef0f6; border: 1px solid #2e344d; }
+.btn-green { background: #10b981; color: #0a0b10; }
+.tab { display: none; }
+.tab.active { display: block; }
+.row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #1e2233; gap: 8px; }
+.row:last-child { border: none; }
+.st-btns { display: flex; gap: 5px; flex-shrink: 0; }
+.st-btn { padding: 6px 9px; border-radius: 8px; border: 1px solid #2e344d; background: #1a1e2e; color: #9aa0b0; cursor: pointer; font-size: 12px; }
+.st-btn.p.sel { background: #10b981; color: #0a0b10; border-color: #10b981; font-weight: 700; }
+.st-btn.l.sel { background: #f59e0b; color: #0a0b10; border-color: #f59e0b; font-weight: 700; }
+.st-btn.a.sel { background: #ef4444; color: #fff; border-color: #ef4444; font-weight: 700; }
+.reason-tag { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 6px; margin-top: 3px; cursor: pointer; }
+.reason-tag.exc { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+.reason-tag.unexc { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+input, textarea, select { width: 100%; background: #0f121b; border: 1px solid #282d42; color: #eef0f6; padding: 9px 11px; border-radius: 10px; font-size: 13px; margin-top: 6px; }
+textarea { min-height: 85px; }
+.lesson { background: #1a1e2e; padding: 11px; border-radius: 10px; border-left: 3px solid #7c6cff; margin-top: 8px; font-size: 13px; }
+.admin-only { display: none; }
+body.admin .admin-only { display: block; }
+nav { position: fixed; bottom: 0; left: 0; right: 0; background: #11141d; border-top: 1px solid #222638; display: flex; justify-content: space-around; padding: 8px 0; z-index: 40; }
+.nav-btn { background: none; border: none; color: #7c8499; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; cursor: pointer; }
+.nav-btn.active { color: #7c6cff; font-weight: 600; }
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); place-items: center; padding: 16px; z-index: 60; }
+.modal.open { display: grid; }
+.modal-box { background: #141722; border: 1px solid #282d42; padding: 18px; border-radius: 16px; width: 100%; max-width: 360px; }
+.chip-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.chip { background: #1e2233; border: 1px solid #2e344d; color: #eef0f6; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+.chip.exc-chip { border-color: #10b981; color: #34d399; }
+.chip.unexc-chip { border-color: #ef4444; color: #f87171; }
+.toggle-type { display: flex; gap: 8px; margin: 10px 0; }
+.type-btn { flex: 1; padding: 8px; border-radius: 9px; border: 1px solid #2e344d; background: #1a1e2e; color: #9aa0b0; font-size: 12px; font-weight: 600; cursor: pointer; }
+.type-btn.active-exc { background: #10b981; color: #0a0b10; border-color: #10b981; }
+.type-btn.active-unexc { background: #ef4444; color: #fff; border-color: #ef4444; }
+
+.vedomost-wrap { overflow-x: auto; margin-top: 10px; border-radius: 10px; border: 1px solid #282d42; }
+table.ved { width: 100%; border-collapse: collapse; font-size: 11px; background: #0f121b; min-width: 900px; }
+table.ved th, table.ved td { border: 1px solid #282d42; padding: 4px 5px; text-align: center; }
+table.ved th { background: #1a1e2e; color: #eef0f6; font-weight: 600; }
+table.ved td.fio { text-align: left; white-space: nowrap; position: sticky; left: 0; background: #141722; z-index: 2; padding-left: 8px; }
+table.ved th.fio-h { position: sticky; left: 0; z-index: 3; }
+.hrs-exc { display: inline-block; border: 1.5px solid #10b981; border-radius: 50%; width: 18px; height: 18px; line-height: 15px; color: #34d399; font-weight: 700; }
+.hrs-unexc { color: #f87171; font-weight: 700; }
+.hrs-mix { color: #fbbf24; font-weight: 700; }
+
+@media print {
+    body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+    .no-print, nav, .head { display: none !important; }
+    #printSheet { display: block !important; width: 100%; font-family: "Times New Roman", serif; color: #000; }
+    .print-title { text-align: center; font-weight: bold; font-size: 13pt; margin-bottom: 6px; }
+    .print-meta { display: flex; justify-content: space-between; font-size: 10pt; margin-bottom: 8px; }
+    table.p-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+    table.p-table th, table.p-table td { border: 1px solid #000; padding: 2px 3px; text-align: center; height: 18px; }
+    table.p-table td.p-fio { text-align: left; padding-left: 4px; white-space: nowrap; }
+    .p-circle { display: inline-block; border: 1.2px solid #000; border-radius: 50%; width: 14px; height: 14px; line-height: 13px; text-align: center; }
+    @page { size: landscape; margin: 8mm; }
+}
+#printSheet { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap no-print">
+    <div class="head">
+        <div class="user">
+            <div class="av" id="userAv">А</div>
+            <div>
+                <div style="font-weight:700;font-size:15px;" id="userTitle">Привет, Аникина</div>
+                <div class="sub">ИСиП-41 • 3 курс <span class="sync-dot" id="syncDot" title="Статус базы"></span></div>
+            </div>
+        </div>
+        <button class="badge-btn" id="authBtn">🔒 Староста</button>
+    </div>
+
+    <div id="tab-home" class="tab active">
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <b>Отметка посещаемости</b>
+                <span class="sub">1 пара = 2 часа</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:4px;">
+                <input type="date" id="dateInp">
+                <select id="pairInp">
+                    <option value="1">1 пара</option>
+                    <option value="2">2 пара</option>
+                    <option value="3">3 пара</option>
+                    <option value="4">4 пара</option>
+                    <option value="5">5 пара</option>
+                </select>
+            </div>
+            <div id="attList" style="margin-top:8px;"></div>
+        </div>
+    </div>
+
+    <div id="tab-schedule" class="tab">
+        <div class="card admin-only">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <b>Загрузить расписание</b>
+                <a href="https://altask.ru/index.php/staff" target="_blank" style="color:#7c6cff;font-size:12px;text-decoration:none;">Сайт ААСК ↗</a>
+            </div>
+            <input type="file" id="ocrFile" accept="image/*" style="display:none;">
+            <button class="btn btn-sec" id="ocrBtn">📸 Распознать со скриншота</button>
+            <div id="ocrStatus" class="sub" style="margin-top:6px;"></div>
+            <textarea id="schedInp" placeholder="1 пара: 08:30 — МДК 01.01 (каб. 204)&#10;2 пара: 10:15 — Базы данных (каб. 305)"></textarea>
+            <button class="btn" id="saveSchedBtn">✅ Сохранить расписание</button>
+        </div>
+        <div class="card">
+            <b>Расписание на выбранную дату</b>
+            <div id="schedOut" style="margin-top:8px;"></div>
+        </div>
+    </div>
+
+    <div id="tab-group" class="tab">
+        <div class="card admin-only">
+            <b>Добавить студента (ФИО)</b>
+            <input type="text" id="studInp" placeholder="Например: Аникина Екатерина Романовна">
+            <button class="btn" id="addStudBtn">Добавить в список</button>
+        </div>
+        <div class="card">
+            <b>Список группы ИСиП-41</b>
+            <div id="groupOut" style="margin-top:8px;"></div>
+        </div>
+    </div>
+
+    <div id="tab-more" class="tab">
+        <div class="card">
+            <b>Ведомость учёта часов (Форма № 6-у)</b>
+            <div class="sub">Обведённые кружком — уважительные, без кружка — неуважительные.</div>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+                <input type="month" id="monthInp">
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+                <button class="btn btn-green" id="printBtn" style="margin-top:0;">🖨 Печать / PDF ведомости</button>
+                <button class="btn btn-sec" id="excelBtn" style="margin-top:0;">📊 Скачать для Excel</button>
+            </div>
+            <div class="vedomost-wrap" id="vedomostTableWrap"></div>
+        </div>
+
+        <div class="card">
+            <b>Быстрая сводка за выбранную пару</b>
+            <div id="summaryOut" class="sub" style="margin-top:6px;line-height:1.5;"></div>
+            <button class="btn btn-sec" id="copyReportBtn">📋 Скопировать для куратора</button>
+        </div>
+    </div>
+</div>
+
+<div id="printSheet"></div>
+
+<nav class="no-print">
+    <button class="nav-btn active" data-t="home"><span>✅</span><span>Журнал</span></button>
+    <button class="nav-btn" data-t="schedule"><span>📅</span><span>Расписание</span></button>
+    <button class="nav-btn" data-t="group"><span>👥</span><span>Группа</span></button>
+    <button class="nav-btn" data-t="more"><span>📊</span><span>Ведомость</span></button>
+</nav>
+
+<div class="modal no-print" id="modal">
+    <div class="modal-box">
+        <b>Вход для старосты</b>
+        <div class="sub">Пароль по умолчанию: 1234</div>
+        <input type="password" id="passInp" placeholder="Пароль">
+        <button class="btn" id="loginOk">Войти</button>
+        <button class="btn btn-sec" id="loginCancel">Отмена</button>
+    </div>
+</div>
+
+<div class="modal no-print" id="reasonModal">
+    <div class="modal-box">
+        <b id="reasonTitle">Причина пропуска</b>
+        <div class="sub">Выберите статус для ведомости (Форма № 6-у):</div>
+        <div class="toggle-type">
+            <button class="type-btn active-exc" id="typeExcBtn">⭕ Уважительная</button>
+            <button class="type-btn" id="typeUnexcBtn">❌ Неуважительная</button>
+        </div>
+        <div class="chip-grid">
+            <button class="chip exc-chip" data-txt="Болеет" data-exc="1">Болеет</button>
+            <button class="chip exc-chip" data-txt="Справка" data-exc="1">Справка</button>
+            <button class="chip exc-chip" data-txt="Заявление" data-exc="1">Заявление</button>
+            <button class="chip exc-chip" data-txt="Военкомат" data-exc="1">Военкомат</button>
+            <button class="chip unexc-chip" data-txt="Проспал" data-exc="0">Проспал</button>
+            <button class="chip unexc-chip" data-txt="Без причины" data-exc="0">Без причины</button>
+        </div>
+        <input type="text" id="reasonInp" placeholder="Комментарий (необязательно)">
+        <button class="btn" id="saveReasonBtn">Сохранить отметку</button>
+        <button class="btn btn-sec" id="cancelReasonBtn">Отмена</button>
+    </div>
+</div>
+
+<script>
+const SB_URL = 'https://aofcmiravpvlbviqlhpj.supabase.co';
+const SB_KEY = 'sb_publishable_HGCU0-0qF_SOvJ8q27S5MA_jWvC-bT2';
+
+let admin = false;
+let state = {
+    students: ['Аникина Екатерина Романовна', 'Багрова Юлия Ивановна', 'Быстрова Алина Сергеевна'],
+    att: {},
+    sched: {}
+};
+
+try {
+    const cached = localStorage.getItem('isip41_cache_v3');
+    if (cached) state = JSON.parse(cached);
+} catch (e) {}
+
+const dateInp = document.getElementById('dateInp');
+const pairInp = document.getElementById('pairInp');
+const monthInp = document.getElementById('monthInp');
+const now = new Date();
+const yyyy = now.getFullYear();
+const mm = String(now.getMonth() + 1).padStart(2, '0');
+const dd = String(now.getDate()).padStart(2, '0');
+dateInp.value = yyyy + '-' + mm + '-' + dd;
+monthInp.value = yyyy + '-' + mm;
+
+function loadExternalScript(src) {
+    return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+    });
+}
+
+if (window.location.protocol !== 'file:') {
+    loadExternalScript('https://telegram.org/js/telegram-web-app.js').then(() => {
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+            const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+            if (u && u.first_name) {
+                document.getElementById('userTitle').textContent = 'Привет, ' + u.first_name;
+                document.getElementById('userAv').textContent = u.first_name[0].toUpperCase();
+            }
+        }
+    }).catch(() => {});
+}
+
+async function loadCloud() {
+    try {
+        const res = await fetch(SB_URL + '/rest/v1/app_data?id=eq.main&select=data', {
+            headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+        });
+        if (!res.ok) throw new Error();
+        const rows = await res.json();
+        if (rows && rows[0] && rows[0].data) {
+            state = Object.assign({ students: [], att: {}, sched: {} }, rows[0].data);
+            try { localStorage.setItem('isip41_cache_v3', JSON.stringify(state)); } catch (e) {}
+            document.getElementById('syncDot').classList.add('ok');
+            render();
+        }
+    } catch (e) {
+        document.getElementById('syncDot').classList.remove('ok');
+    }
+}
+
+async function saveCloud() {
+    try { localStorage.setItem('isip41_cache_v3', JSON.stringify(state)); } catch (e) {}
+    document.getElementById('syncDot').classList.remove('ok');
+    try {
+        const res = await fetch(SB_URL + '/rest/v1/app_data?id=eq.main', {
+            method: 'PATCH',
+            headers: {
+                'apikey': SB_KEY,
+                'Authorization': 'Bearer ' + SB_KEY,
+                'Content-Type': 'application/json',
+                'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify({ data: state })
+        });
+        if (res.ok) document.getElementById('syncDot').classList.add('ok');
+    } catch (e) {}
+}
+
+function goTab(name) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.t === name));
+    document.getElementById('tab-' + name).classList.add('active');
+    render();
+}
+document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => goTab(b.dataset.t));
+
+document.getElementById('authBtn').onclick = () => {
+    if (admin) {
+        admin = false;
+        document.body.classList.remove('admin');
+        document.getElementById('authBtn').textContent = '🔒 Староста';
+        document.getElementById('authBtn').classList.remove('active');
+        render();
+    } else {
+        document.getElementById('modal').classList.add('open');
+    }
+};
+document.getElementById('loginCancel').onclick = () => document.getElementById('modal').classList.remove('open');
+document.getElementById('loginOk').onclick = () => {
+    if (document.getElementById('passInp').value === '1234') {
+        admin = true;
+        document.body.classList.add('admin');
+        document.getElementById('authBtn').textContent = '🔓 Выйти';
+        document.getElementById('authBtn').classList.add('active');
+        document.getElementById('modal').classList.remove('open');
+        document.getElementById('passInp').value = '';
+        render();
+    } else alert('Неверный пароль');
+};
+
+document.getElementById('addStudBtn').onclick = () => {
+    const v = document.getElementById('studInp').value.trim();
+    if (!v) return;
+    state.students.push(v);
+    document.getElementById('studInp').value = '';
+    render();
+    saveCloud();
+};
+
+document.getElementById('saveSchedBtn').onclick = () => {
+    state.sched[dateInp.value] = document.getElementById('schedInp').value.trim();
+    render();
+    saveCloud();
+    alert('Расписание сохранено!');
+};
+
+document.getElementById('copyReportBtn').onclick = () => {
+    const txt = document.getElementById('summaryOut').innerText;
+    if (navigator.clipboard) navigator.clipboard.writeText(txt);
+    alert('Сводка скопирована!');
+};
+
+document.getElementById('ocrBtn').onclick = () => document.getElementById('ocrFile').click();
+document.getElementById('ocrFile').onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const status = document.getElementById('ocrStatus');
+    status.textContent = '⏳ Загружаю распознаватель и читаю скриншот...';
+    try {
+        if (!window.Tesseract) {
+            await loadExternalScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+        }
+        const res = await window.Tesseract.recognize(file, 'rus');
+        const cleaned = res.data.text.split('\n').map(l => l.trim()).filter(l => l.length > 2).join('\n');
+        document.getElementById('schedInp').value = cleaned;
+        status.textContent = '✅ Готово! Проверьте текст и нажмите «Сохранить расписание».';
+    } catch (err) {
+        status.textContent = '❌ Не удалось распознать (проверьте интернет).';
+    }
+    e.target.value = '';
+};
+
+let pendingAbsent = null;
+let currentExcused = true;
+
+function setExcuseType(isExc) {
+    currentExcused = isExc;
+    document.getElementById('typeExcBtn').className = 'type-btn' + (isExc ? ' active-exc' : '');
+    document.getElementById('typeUnexcBtn').className = 'type-btn' + (!isExc ? ' active-unexc' : '');
+}
+
+document.getElementById('typeExcBtn').onclick = () => setExcuseType(true);
+document.getElementById('typeUnexcBtn').onclick = () => setExcuseType(false);
+
+document.querySelectorAll('.chip').forEach(ch => {
+    ch.onclick = () => {
+        document.getElementById('reasonInp').value = ch.dataset.txt;
+        setExcuseType(ch.dataset.exc === '1');
+    };
+});
+
+document.getElementById('cancelReasonBtn').onclick = () => document.getElementById('reasonModal').classList.remove('open');
+
+function openReasonModal(key, student) {
+    pendingAbsent = { key, student };
+    const existing = (state.att[key] && state.att[key][student]) || {};
+    document.getElementById('reasonTitle').textContent = student;
+    document.getElementById('reasonInp').value = existing.reason || '';
+    setExcuseType(existing.excused !== false);
+    document.getElementById('reasonModal').classList.add('open');
+}
+
+document.getElementById('saveReasonBtn').onclick = () => {
+    if (!pendingAbsent) return;
+    const { key, student } = pendingAbsent;
+    if (!state.att[key]) state.att[key] = {};
+    state.att[key][student] = {
+        status: 'a',
+        excused: currentExcused,
+        reason: document.getElementById('reasonInp').value.trim()
+    };
+    document.getElementById('reasonModal').classList.remove('open');
+    render();
+    saveCloud();
+};
+
+dateInp.onchange = render;
+pairInp.onchange = render;
+monthInp.onchange = render;
+
+function getEntry(raw) {
+    if (!raw) return null;
+    if (typeof raw === 'string') return { status: raw, excused: false, reason: '' };
+    return raw;
+}
+
+function buildMonthData() {
+    const ym = monthInp.value;
+    const [y, m] = ym.split('-').map(Number);
+    const daysInMonth = new Date(y, m, 0).getDate();
+
+    const rows = state.students.map((st, idx) => {
+        let total = 0, excTotal = 0, unexcTotal = 0;
+        const days = {};
+        for (let d = 1; d <= daysInMonth; d++) {
+            const dStr = ym + '-' + String(d).padStart(2, '0');
+            let dayExc = 0, dayUnexc = 0;
+            for (let p = 1; p <= 6; p++) {
+                const k = dStr + '_' + p;
+                const entry = getEntry(state.att[k] && state.att[k][st]);
+                if (entry && entry.status === 'a') {
+                    if (entry.excused) dayExc += 2;
+                    else dayUnexc += 2;
+                }
+            }
+            if (dayExc > 0 || dayUnexc > 0) {
+                days[d] = { exc: dayExc, unexc: dayUnexc, sum: dayExc + dayUnexc };
+                excTotal += dayExc;
+                unexcTotal += dayUnexc;
+                total += (dayExc + dayUnexc);
+            }
+        }
+        return { num: idx + 1, name: st, days, total, excTotal, unexcTotal };
+    });
+    return { ym, y, m, daysInMonth, rows };
+}
+
+function renderVedomost() {
+    const { daysInMonth, rows } = buildMonthData();
+    let html = '<table class="ved"><thead><tr><th rowspan="2">№</th><th rowspan="2" class="fio-h">Фамилия, имя и отчество</th>';
+    for (let d = 1; d <= daysInMonth; d++) html += '<th rowspan="2">' + d + '</th>';
+    html += '<th rowspan="2">Итого</th><th colspan="2">Из них</th></tr><tr><th>уваж.</th><th>не уваж.</th></tr></thead><tbody>';
+
+    rows.forEach(r => {
+        html += '<tr><td>' + r.num + '</td><td class="fio">' + r.name + '</td>';
+        for (let d = 1; d <= daysInMonth; d++) {
+            const cell = r.days[d];
+            if (!cell) {
+                html += '<td></td>';
+            } else if (cell.exc > 0 && cell.unexc === 0) {
+                html += '<td><span class="hrs-exc">' + cell.sum + '</span></td>';
+            } else if (cell.unexc > 0 && cell.exc === 0) {
+                html += '<td><span class="hrs-unexc">' + cell.sum + '</span></td>';
+            } else {
+                html += '<td><span class="hrs-mix" title="Уваж: ' + cell.exc + ', Неуваж: ' + cell.unexc + '">' + cell.sum + '</span></td>';
+            }
+        }
+        html += '<td><b>' + (r.total || '') + '</b></td><td>' + (r.excTotal || 0) + '</td><td>' + (r.unexcTotal || 0) + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    document.getElementById('vedomostTableWrap').innerHTML = html;
+}
+
+document.getElementById('printBtn').onclick = () => {
+    const { y, m, daysInMonth, rows } = buildMonthData();
+    const months = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+    const mName = months[m - 1] || '';
+
+    let pHtml = '<div class="print-title">ВЕДОМОСТЬ УЧЕТА ЧАСОВ, ПРОПУЩЕННЫХ СТУДЕНТАМИ</div>' +
+        '<div style="text-align:right;font-size:9pt;margin-bottom:4px;">Форма № 6-у</div>' +
+        '<div class="print-meta"><span>Специальность: <u><b>ИСиП</b></u></span>' +
+        '<span>Курс: <u><b>3</b></u> &nbsp;&nbsp; Группа: <u><b>41</b></u></span>' +
+        '<span>за <u><b>' + mName + '</b></u> месяц <u><b>' + y + '</b></u> г.</span></div>' +
+        '<table class="p-table"><thead><tr><th rowspan="2">№<br>п/п</th><th rowspan="2">Фамилия, имя и отчество</th><th colspan="' + daysInMonth + '">Числа месяца</th><th rowspan="2">Итого</th><th colspan="2">Из них</th></tr><tr>';
+
+    for (let i = 1; i <= daysInMonth; i++) pHtml += '<th>' + i + '</th>';
+    pHtml += '<th>уваж.</th><th>не уваж.</th></tr></thead><tbody>';
+
+    const totalRows = Math.max(rows.length, 28);
+    for (let i = 0; i < totalRows; i++) {
+        const r = rows[i];
+        if (r) {
+            pHtml += '<tr><td>' + r.num + '</td><td class="p-fio">' + r.name + '</td>';
+            for (let d = 1; d <= daysInMonth; d++) {
+                const cell = r.days[d];
+                if (!cell) pHtml += '<td></td>';
+                else if (cell.exc > 0 && cell.unexc === 0) pHtml += '<td><span class="p-circle">' + cell.sum + '</span></td>';
+                else pHtml += '<td>' + cell.sum + '</td>';
+            }
+            pHtml += '<td><b>' + r.total + '</b></td><td>' + r.excTotal + '</td><td>' + r.unexcTotal + '</td></tr>';
+        } else {
+            pHtml += '<tr><td>' + (i + 1) + '</td><td></td>' + '<td></td>'.repeat(daysInMonth + 3) + '</tr>';
+        }
+    }
+    pHtml += '</tbody></table><div style="margin-top:12px;font-size:10pt;">Зам. Директора колледжа по учебной работе _____________________ &nbsp;&nbsp;&nbsp;&nbsp; Староста группы _____________________</div>';
+
+    document.getElementById('printSheet').innerHTML = pHtml;
+    window.print();
+};
+
+document.getElementById('excelBtn').onclick = () => {
+    const { ym, daysInMonth, rows } = buildMonthData();
+    const daysHead = [];
+    for (let i = 1; i <= daysInMonth; i++) daysHead.push(i);
+    let csv = '\uFEFF№;ФИО;' + daysHead.join(';') + ';Итого;Уваж.;Не уваж.\n';
+    rows.forEach(r => {
+        const dayVals = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+            const c = r.days[d];
+            if (!c) dayVals.push('');
+            else dayVals.push(c.exc > 0 && c.unexc === 0 ? '(' + c.sum + ')' : '' + c.sum);
+        }
+        csv += r.num + ';' + r.name + ';' + dayVals.join(';') + ';' + r.total + ';' + r.excTotal + ';' + r.unexcTotal + '\n';
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Vedomost_ISiP41_' + ym + '.csv';
+    a.click();
+};
+
+function render() {
+    const k = dateInp.value + '_' + pairInp.value;
+    const cur = state.att[k] || {};
+    const attList = document.getElementById('attList');
+    attList.innerHTML = '';
+
+    state.students.forEach(s => {
+        const entry = getEntry(cur[s]);
+        const st = entry ? entry.status : '';
+        const row = document.createElement('div');
+        row.className = 'row';
+
+        const left = document.createElement('div');
+        left.innerHTML = '<div style="font-size:13px;">' + s + '</div>';
+        if (st === 'a') {
+            const tag = document.createElement('div');
+            const isExc = entry.excused;
+            tag.className = 'reason-tag ' + (isExc ? 'exc' : 'unexc');
+            const label = isExc ? '⭕ Уваж.' : '❌ Неуваж.';
+            tag.textContent = label + (entry.reason ? ': ' + entry.reason : '');
+            if (admin) tag.onclick = () => openReasonModal(k, s);
+            left.appendChild(tag);
+        }
+        row.appendChild(left);
+
+        const box = document.createElement('div');
+        box.className = 'st-btns';
+        [['p','Был'],['l','Опозд'],['a','Н']].forEach(([c, txt]) => {
+            const b = document.createElement('button');
+            b.className = 'st-btn ' + c + (st === c ? ' sel' : '');
+            b.textContent = txt;
+            b.onclick = () => {
+                if (!admin) return alert('Войдите как староста (кнопка сверху)');
+                if (c === 'a') {
+                    openReasonModal(k, s);
+                } else {
+                    if (!state.att[k]) state.att[k] = {};
+                    state.att[k][s] = { status: c, excused: false, reason: '' };
+                    render();
+                    saveCloud();
+                }
+            };
+            box.appendChild(b);
+        });
+        row.appendChild(box);
+        attList.appendChild(row);
+    });
+
+    const sc = state.sched[dateInp.value] || '';
+    document.getElementById('schedInp').value = sc;
+    document.getElementById('schedOut').innerHTML = sc ? sc.split('\n').map(l => '<div class="lesson">' + l + '</div>').join('') : '<div class="sub">Расписание не добавлено</div>';
+
+    const gOut = document.getElementById('groupOut');
+    gOut.innerHTML = '';
+    state.students.forEach((s, i) => {
+        const r = document.createElement('div');
+        r.className = 'row';
+        r.innerHTML = '<span style="font-size:13px;">' + (i + 1) + '. ' + s + '</span>';
+        if (admin) {
+            const del = document.createElement('button');
+            del.className = 'st-btn a sel';
+            del.textContent = 'Удалить';
+            del.onclick = () => { state.students.splice(i, 1); render(); saveCloud(); };
+            r.appendChild(del);
+        }
+        gOut.appendChild(r);
+    });
+
+    const absentList = state.students.filter(s => {
+        const e = getEntry(cur[s]);
+        return e && e.status === 'a';
+    }).map(s => {
+        const e = getEntry(cur[s]);
+        const mark = e.excused ? 'уваж.' : 'неуваж.';
+        return e.reason ? s + ' (' + mark + ' — ' + e.reason + ')' : s + ' (' + mark + ')';
+    });
+    document.getElementById('summaryOut').innerHTML = 'Дата: ' + dateInp.value + ', ' + pairInp.value + ' пара<br>Всего в группе: ' + state.students.length + '<br>Отсутствуют (Н): ' + (absentList.length ? absentList.join(', ') : 'все на месте');
+
+    renderVedomost();
+}
+
+render();
+loadCloud();
+setInterval(loadCloud, 15000);
+</script>
+</body>
+</html>
