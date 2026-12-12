@@ -31,10 +31,13 @@ body { background: #0a0b10; color: #eef0f6; padding-bottom: 85px; }
 .st-btn.a.sel { background: #ef4444; color: #fff; border-color: #ef4444; font-weight: 600; }
 input, textarea, select { width: 100%; background: #0f121b; border: 1px solid #282d42; color: #eef0f6; padding: 10px 12px; border-radius: 10px; font-size: 14px; margin-top: 8px; }
 textarea { min-height: 85px; }
-.lesson { background: #1a1e2e; padding: 10px 12px; border-radius: 10px; border-left: 3px solid #7c6cff; margin-top: 6px; font-size: 13.5px; line-height: 1.4; }
+.lesson { background: #1a1e2e; padding: 10px 12px; border-radius: 10px; border-left: 3px solid #7c6cff; margin-top: 6px; font-size: 13.5px; line-height: 1.45; }
+.lesson.special { border-left-color: #10b981; background: rgba(16,185,129,0.08); }
+.time-badge { display: inline-block; background: rgba(124,108,255,0.16); color: #a599ff; font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px; margin-right: 6px; }
+.break-line { font-size: 11.5px; color: #7c8499; padding: 3px 10px; display: flex; align-items: center; gap: 6px; }
 .day-card { background: #141722; border: 1px solid #222638; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
 .day-card.today { border-color: #5865f2; box-shadow: 0 0 0 1px rgba(88,101,242,0.3); }
-.day-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.day-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .today-tag { background: #5865f2; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 600; margin-left: 6px; }
 .week-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .reason-tag { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 6px; margin-top: 4px; cursor: pointer; }
@@ -50,7 +53,6 @@ nav { position: fixed; bottom: 0; left: 0; right: 0; background: #11141d; border
 .modal-box { background: #141722; border: 1px solid #282d42; padding: 20px; border-radius: 16px; width: 100%; max-width: 360px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .chip { background: #1e2233; border: 1px solid #2e344d; color: #cbd5e1; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
-.chip.active { background: #5865f2; border-color: #5865f2; color: #fff; }
 .table-wrap { overflow-x: auto; margin-top: 10px; border-radius: 8px; border: 1px solid #282d42; }
 table.ved { border-collapse: collapse; width: 100%; font-size: 11px; background: #0f121b; color: #eef0f6; }
 table.ved th, table.ved td { border: 1px solid #282d42; padding: 4px 5px; text-align: center; white-space: nowrap; }
@@ -215,6 +217,23 @@ table.ved td.fio { text-align: left; position: sticky; left: 0; background: #141
 const ADMIN_PASS = '1234';
 const SB_URL = 'https://' + 'aofcmiravpvlbviqlhpj' + '.supabase.co';
 const SB_KEY = 'sb_publishable_' + 'HGCU0-0qF_SOvJ8q27S5MA_jWvC-bT2';
+
+// Расписание звонков ААСК (2026–2027)
+const BELLS_MON = {
+    1: { time: '8:45 – 10:15', brk: 'Перемена 10 мин' },
+    2: { time: '10:25 – 12:05', brk: 'Перемена 45 мин (обед) • 12:10–12:40 «Разговоры о важном» (обед льготников 3-4 к.)' },
+    3: { time: '12:50 – 14:20', brk: 'Перемена 20 мин (обед)' },
+    4: { time: '14:40 – 16:10', brk: 'Перемена 5 мин' },
+    5: { time: '16:15 – 17:45', brk: '' }
+};
+const BELLS_OTHER = {
+    1: { time: '8:00 – 9:30', brk: 'Перемена 5 мин' },
+    2: { time: '9:35 – 11:15', brk: 'Перемена 20 мин (обед)' },
+    3: { time: '11:35 – 13:15', brk: 'Перемена 20 мин (обед льготников 3-4 к. 12:15–12:30)' },
+    4: { time: '13:35 – 15:05', brk: 'Перемена 20 мин (обед)' },
+    5: { time: '15:25 – 16:55', brk: 'Перемена 5 мин' },
+    6: { time: '17:00 – 18:30', brk: '' }
+};
 
 let admin = false;
 let state = {
@@ -438,6 +457,36 @@ dateInp.onchange = () => {
 pairInp.onchange = render;
 monthInp.onchange = renderVedomost;
 
+function formatDayLessons(text, dayIndex) {
+    const isMonday = (dayIndex === 0);
+    const bells = isMonday ? BELLS_MON : BELLS_OTHER;
+    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+    let out = '';
+
+    if (isMonday) {
+        out += `<div class="lesson special"><span class="time-badge">8:00 – 8:35</span>Гимн России • «Разговоры о важном»</div>`;
+        out += `<div class="break-line">⏳ Перемена 10 мин</div>`;
+    }
+
+    lines.forEach((line, idx) => {
+        const m = line.match(/^(\d+)\s*пара:\s*(.+)$/i);
+        if (m) {
+            const pNum = parseInt(m[1], 10);
+            const content = m[2];
+            const bell = bells[pNum];
+            const timeHtml = bell ? `<span class="time-badge">${bell.time}</span>` : '';
+            out += `<div class="lesson">${timeHtml}<b>${pNum} пара:</b> ${content}</div>`;
+            if (bell && bell.brk && idx < lines.length - 1) {
+                out += `<div class="break-line">☕ ${bell.brk}</div>`;
+            }
+        } else {
+            out += `<div class="lesson">${line}</div>`;
+        }
+    });
+
+    return out;
+}
+
 function renderScheduleWeek() {
     const list = document.getElementById('weekScheduleList');
     const dayNames = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
@@ -467,7 +516,7 @@ function renderScheduleWeek() {
         </div>`;
 
         if (text) {
-            html += text.split('\n').filter(l => l.trim()).map(l => `<div class="lesson">${l}</div>`).join('');
+            html += formatDayLessons(text, i);
         } else {
             html += `<div class="sub" style="margin-top:4px;">Пар нет или расписание ещё не загружено</div>`;
         }

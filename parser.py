@@ -56,36 +56,39 @@ def parse_group_schedule(excel_bytes):
             for c in range(cols):
                 cell_val = str(df.iat[r, c]).strip()
                 if group_pattern.search(cell_val):
-                    # В файле ААСК после шапки группы идёт пустая разделительная строка,
-                    # а затем блоки по 2 строки на каждую пару: строка 1 = предмет, строка 2 = преподаватель и кабинет
+                    # В Excel ААСК после шапки ИСИП-41 идёт 1 пустая строка (r+1),
+                    # а дальше строго по 2 строки на каждую пару:
+                    # 1-я пара: r+2 (предмет), r+3 (преподаватель и каб.)
+                    # 2-я пара: r+4 (предмет), r+5 (преподаватель и каб.) и т.д.
+                    # Если 1-я пара — окно (пустая ячейка), фиксированный шаг не сбивает остальные пары!
+                    start_r = r + 2
+                    if start_r < rows and not str(df.iat[start_r, c]).strip():
+                        # Проверяем, не 2 ли пустые строки после шапки
+                        if start_r + 1 < rows and not str(df.iat[start_r + 1, c]).strip():
+                            if start_r + 2 < rows and str(df.iat[start_r + 2, c]).strip():
+                                start_r = r + 3
+
                     lessons = []
-                    pair_num = 1
-                    rr = r + 1
-                    while rr < min(r + 18, rows):
-                        subj = str(df.iat[rr, c]).strip()
-                        # Останавливаемся, если дошли до шапки следующего блока групп
+                    for pair_idx in range(6):
+                        subj_r = start_r + pair_idx * 2
+                        teach_r = subj_r + 1
+                        if subj_r >= rows:
+                            break
+
+                        subj = re.sub(r"\s+", " ", str(df.iat[subj_r, c]).strip())
+                        # Останавливаемся, если дошли до следующей шапки групп
                         if re.match(r"^[А-ЯЁA-Z]{2,}[\s\-]*\d{2,3}", subj):
                             break
 
-                        if not subj or subj.lower() in ("nan", "none"):
-                            rr += 1
-                            continue
+                        teach = ""
+                        if teach_r < rows:
+                            t_raw = re.sub(r"\s+", " ", str(df.iat[teach_r, c]).strip())
+                            if t_raw and not re.match(r"^[А-ЯЁA-Z]{2,}[\s\-]*\d{2,3}", t_raw):
+                                teach = t_raw
 
-                        # Проверяем следующую строку — там преподаватель и кабинет (например: "Матвиенко А.А. 411")
-                        teacher_room = ""
-                        if rr + 1 < rows:
-                            next_val = str(df.iat[rr + 1, c]).strip()
-                            if next_val and not re.match(r"^[А-ЯЁA-Z]{2,}[\s\-]*\d{2,3}", next_val):
-                                teacher_room = re.sub(r"\s+", " ", next_val)
-                                rr += 1  # пропускаем строку преподавателя
-
-                        subj_clean = re.sub(r"\s+", " ", subj)
-                        if teacher_room:
-                            lessons.append(f"{pair_num} пара: {subj_clean} — {teacher_room}")
-                        else:
-                            lessons.append(f"{pair_num} пара: {subj_clean}")
-                        pair_num += 1
-                        rr += 1
+                        if subj and subj.lower() not in ("nan", "none"):
+                            line = f"{pair_idx + 1} пара: {subj}" + (f" — {teach}" if teach else "")
+                            lessons.append(line)
 
                     if lessons:
                         return "\n".join(lessons)
